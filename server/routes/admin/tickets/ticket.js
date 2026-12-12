@@ -95,9 +95,6 @@ function generateTicketId() {
 
 /* =================================
    GET TICKETS
-
-   GET /api/tickets
-   GET /api/tickets?showId=...
 ================================= */
 
 router.get(
@@ -161,8 +158,6 @@ router.get(
 
 /* =================================
    CREATE TICKET BOOKING
-
-   POST /api/tickets
 ================================= */
 
 router.post(
@@ -265,9 +260,10 @@ router.post(
 
 
 /* =================================
-   UPDATE TICKET / CUSTOMER
+   UPDATE CUSTOMER / TICKET
 
-   PUT /api/tickets/:id
+   PAYMENT INFORMATION IS NOT
+   EDITABLE THROUGH THIS ROUTE.
 ================================= */
 
 router.put(
@@ -308,17 +304,11 @@ router.put(
         tickets[index];
 
 
-      /*
-       * Only allow Ticket Management
-       * fields to be updated.
-       */
-
       const allowedFields = [
 
         "name",
         "email",
         "phone",
-        "paymentStatus",
         "ticketStatus"
 
       ];
@@ -391,9 +381,6 @@ router.put(
 
 /* =================================
    LEGACY TICKET BOOKING ROUTE
-
-   Keep temporarily so existing
-   code does not break.
 ================================= */
 
 router.post(
@@ -542,6 +529,10 @@ function createVerifiedTicketBooking(
     readJSON(ticketsFile);
 
 
+  const now =
+    new Date().toISOString();
+
+
   const booking = {
 
     id:
@@ -586,16 +577,16 @@ function createVerifiedTicketBooking(
 
     paymentVerifiedAt:
       payment.verifiedAt ||
-      new Date().toISOString(),
+      now,
 
     ticketStatus:
       "Valid",
 
     createdAt:
-      new Date().toISOString(),
+      now,
 
     updatedAt:
-      new Date().toISOString()
+      now
 
   };
 

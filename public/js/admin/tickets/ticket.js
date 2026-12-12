@@ -1089,6 +1089,11 @@ function countTicketQuantityByStatus(
    TICKET DATABASE
 ================================= */
 
+let currentTicketDatabase = [];
+let currentManagedTicket = null;
+let currentManagedShow = null;
+
+
 function renderTicketDatabase(
     show,
     tickets
@@ -1103,6 +1108,15 @@ function renderTicketDatabase(
     if (!customersSection) {
         return;
     }
+
+
+    currentTicketDatabase =
+        Array.isArray(tickets)
+            ? tickets
+            : [];
+
+    currentManagedShow =
+        show;
 
 
     customersSection.innerHTML = `
@@ -1202,33 +1216,21 @@ function renderTicketDatabase(
 
                         <tr>
 
-                            <th>
-                                Customer
-                            </th>
+                            <th>Customer</th>
 
-                            <th>
-                                Booking ID
-                            </th>
+                            <th>Booking ID</th>
 
-                            <th>
-                                Qty
-                            </th>
+                            <th>Qty</th>
 
-                            <th>
-                                Amount
-                            </th>
+                            <th>Amount</th>
 
-                            <th>
-                                Payment
-                            </th>
+                            <th>Ticket</th>
 
-                            <th>
-                                Ticket
-                            </th>
+                            <th>Manage</th>
 
-                            <th>
-                                Actions
-                            </th>
+                            <th>Payment</th>
+
+                            <th>Payment Actions</th>
 
                         </tr>
 
@@ -1252,17 +1254,284 @@ function renderTicketDatabase(
             </div>
 
         </div>
+
+
+        <div
+            id="ticket-manage-modal"
+            class="ticket-modal"
+            hidden
+        >
+
+            <div
+                class="ticket-modal-backdrop"
+                data-close-ticket-modal
+            ></div>
+
+
+            <div
+                class="ticket-modal-panel"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="ticket-manage-title"
+            >
+
+                <div class="ticket-modal-header">
+
+                    <div>
+
+                        <h2 id="ticket-manage-title">
+                            Manage Ticket
+                        </h2>
+
+                        <p>
+                            Customer and ticket management
+                        </p>
+
+                    </div>
+
+
+                    <button
+                        type="button"
+                        class="ticket-modal-close"
+                        data-close-ticket-modal
+                        aria-label="Close"
+                    >
+                        &times;
+                    </button>
+
+                </div>
+
+
+                <form id="ticket-manage-form">
+
+                    <div class="ticket-manage-section">
+
+                        <h3>
+                            Customer Information
+                        </h3>
+
+
+                        <div class="ticket-form-grid">
+
+                            <label>
+
+                                <span>
+                                    Customer Name
+                                </span>
+
+                                <input
+                                    type="text"
+                                    id="manage-ticket-name"
+                                    required
+                                >
+
+                            </label>
+
+
+                            <label>
+
+                                <span>
+                                    Email
+                                </span>
+
+                                <input
+                                    type="email"
+                                    id="manage-ticket-email"
+                                >
+
+                            </label>
+
+
+                            <label>
+
+                                <span>
+                                    Phone / WhatsApp
+                                </span>
+
+                                <input
+                                    type="tel"
+                                    id="manage-ticket-phone"
+                                >
+
+                            </label>
+
+
+                            <label>
+
+                                <span>
+                                    Ticket Status
+                                </span>
+
+                                <select
+                                    id="manage-ticket-status"
+                                    required
+                                >
+
+                                    <option value="Valid">
+                                        Valid
+                                    </option>
+
+                                    <option value="Used">
+                                        Used
+                                    </option>
+
+                                    <option value="Cancelled">
+                                        Cancelled
+                                    </option>
+
+                                    <option value="Refunded">
+                                        Refunded
+                                    </option>
+
+                                </select>
+
+                            </label>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="ticket-manage-section">
+
+                        <h3>
+                            Booking Information
+                        </h3>
+
+
+                        <div class="ticket-readonly-grid">
+
+                            <div>
+                                <span>
+                                    Booking ID
+                                </span>
+
+                                <strong id="manage-booking-id">
+                                </strong>
+                            </div>
+
+
+                            <div>
+                                <span>
+                                    Quantity
+                                </span>
+
+                                <strong id="manage-quantity">
+                                </strong>
+                            </div>
+
+
+                            <div>
+                                <span>
+                                    Amount
+                                </span>
+
+                                <strong id="manage-amount">
+                                </strong>
+                            </div>
+
+
+                            <div>
+                                <span>
+                                    Payment Status
+                                </span>
+
+                                <strong id="manage-payment-status">
+                                </strong>
+                            </div>
+
+
+                            <div>
+                                <span>
+                                    Payment ID
+                                </span>
+
+                                <strong id="manage-payment-id">
+                                </strong>
+                            </div>
+
+
+                            <div>
+                                <span>
+                                    Razorpay Order ID
+                                </span>
+
+                                <strong id="manage-payment-order-id">
+                                </strong>
+                            </div>
+
+
+                            <div>
+                                <span>
+                                    Purchased
+                                </span>
+
+                                <strong id="manage-created-at">
+                                </strong>
+                            </div>
+
+
+                            <div>
+                                <span>
+                                    Payment Verified
+                                </span>
+
+                                <strong id="manage-payment-verified">
+                                </strong>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+
+                    <p
+                        id="ticket-manage-message"
+                        class="ticket-manage-message"
+                        aria-live="polite"
+                    ></p>
+
+
+                    <div class="ticket-modal-actions">
+
+                        <button
+                            type="button"
+                            class="ticket-secondary-btn"
+                            data-close-ticket-modal
+                        >
+                            Cancel
+                        </button>
+
+
+                        <button
+                            type="submit"
+                            id="ticket-manage-save"
+                            class="ticket-primary-btn"
+                        >
+                            Save Changes
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
     `;
 
 
     renderTicketRows(
-        tickets
+        currentTicketDatabase
     );
 
 
     setupTicketDatabaseFilters(
-        tickets
+        currentTicketDatabase
     );
+
+
+    setupTicketManagement();
 
 }
 
@@ -1297,7 +1566,8 @@ function renderTicketRows(
     }
 
 
-    tableBody.innerHTML = "";
+    tableBody.innerHTML =
+        "";
 
 
     if (
@@ -1356,6 +1626,13 @@ function renderTicketRows(
                             )}
                         </span>
 
+                        <span>
+                            ${escapeTicketHTML(
+                                ticket.phone ||
+                                ""
+                            )}
+                        </span>
+
                     </div>
 
                 </td>
@@ -1389,24 +1666,6 @@ function renderTicketRows(
                         class="
                             ticket-status-badge
                             ${getTicketStatusClass(
-                                paymentStatus
-                            )}
-                        "
-                    >
-                        ${escapeTicketHTML(
-                            paymentStatus
-                        )}
-                    </span>
-
-                </td>
-
-
-                <td>
-
-                    <span
-                        class="
-                            ticket-status-badge
-                            ${getTicketStatusClass(
                                 ticketStatus
                             )}
                         "
@@ -1424,13 +1683,40 @@ function renderTicketRows(
                     <button
                         type="button"
                         class="ticket-actions-btn"
-                        data-ticket-id="${escapeTicketHTML(
+                        data-manage-ticket="${escapeTicketHTML(
                             ticket.id ||
                             ""
                         )}"
                     >
                         Manage
                     </button>
+
+                </td>
+
+
+                <td>
+
+                    <span
+                        class="
+                            ticket-status-badge
+                            ${getTicketStatusClass(
+                                paymentStatus
+                            )}
+                        "
+                    >
+                        ${escapeTicketHTML(
+                            paymentStatus
+                        )}
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    ${renderPaymentActions(
+                        ticket
+                    )}
 
                 </td>
 
@@ -1443,6 +1729,579 @@ function renderTicketRows(
 
         }
     );
+
+}
+
+
+/* =================================
+   PAYMENT ACTIONS
+================================= */
+
+function renderPaymentActions(
+    ticket
+) {
+
+    const paymentStatus =
+        String(
+            ticket.paymentStatus ||
+            ""
+        )
+            .trim()
+            .toLowerCase();
+
+
+    if (
+        paymentStatus ===
+        "paid"
+    ) {
+
+        return `
+            <div class="ticket-payment-actions">
+
+                <button
+                    type="button"
+                    class="ticket-refund-btn ticket-partial-refund-btn"
+                    data-payment-action="partial"
+                    data-ticket-id="${escapeTicketHTML(
+                        ticket.id || ""
+                    )}"
+                >
+                    Partial Refund
+                </button>
+
+                <button
+                    type="button"
+                    class="ticket-refund-btn"
+                    data-payment-action="full"
+                    data-ticket-id="${escapeTicketHTML(
+                        ticket.id || ""
+                    )}"
+                >
+                    Refund
+                </button>
+
+            </div>
+        `;
+
+    }
+
+
+    if (
+        paymentStatus ===
+        "partially refunded"
+    ) {
+
+        return `
+            <div class="ticket-payment-actions">
+
+                <button
+                    type="button"
+                    class="ticket-refund-btn ticket-partial-refund-btn"
+                    data-payment-action="partial"
+                    data-ticket-id="${escapeTicketHTML(
+                        ticket.id || ""
+                    )}"
+                >
+                    Partial Refund
+                </button>
+
+                <button
+                    type="button"
+                    class="ticket-refund-btn"
+                    data-payment-action="remaining"
+                    data-ticket-id="${escapeTicketHTML(
+                        ticket.id || ""
+                    )}"
+                >
+                    Refund Remaining
+                </button>
+
+            </div>
+        `;
+
+    }
+
+
+    return `
+        <span class="ticket-payment-unavailable">
+            —
+        </span>
+    `;
+
+}
+
+
+/* =================================
+   MANAGE TICKET
+================================= */
+
+function setupTicketManagement() {
+
+    const customersSection =
+        document.getElementById(
+            "ticket-customers"
+        );
+
+
+    const form =
+        document.getElementById(
+            "ticket-manage-form"
+        );
+
+
+    if (
+        !customersSection ||
+        !form
+    ) {
+
+        return;
+
+    }
+
+
+    customersSection.addEventListener(
+        "click",
+        function(event) {
+
+            const manageButton =
+                event.target.closest(
+                    "[data-manage-ticket]"
+                );
+
+
+            if (manageButton) {
+
+                openTicketManagement(
+                    manageButton.dataset
+                        .manageTicket
+                );
+
+                return;
+
+            }
+
+
+            const closeButton =
+                event.target.closest(
+                    "[data-close-ticket-modal]"
+                );
+
+
+            if (closeButton) {
+
+                closeTicketManagement();
+
+                return;
+
+            }
+
+
+            const paymentButton =
+                event.target.closest(
+                    "[data-payment-action]"
+                );
+
+
+            if (paymentButton) {
+
+                /*
+                 * Refund UI is intentionally
+                 * separated from Manage.
+                 *
+                 * Razorpay refund processing
+                 * is connected in the next
+                 * payment stage.
+                 */
+
+                const ticket =
+                    currentTicketDatabase.find(
+                        current =>
+                            String(current.id) ===
+                            String(
+                                paymentButton
+                                    .dataset
+                                    .ticketId
+                            )
+                    );
+
+
+                if (!ticket) {
+                    return;
+                }
+
+
+                const action =
+                    paymentButton.dataset
+                        .paymentAction;
+
+
+                if (
+                    action === "partial"
+                ) {
+
+                    alert(
+                        "Partial refund processing will open through the secure payment refund system."
+                    );
+
+                }
+
+                else {
+
+                    alert(
+                        "Full refund processing will open through the secure payment refund system."
+                    );
+
+                }
+
+            }
+
+        }
+    );
+
+
+    form.addEventListener(
+        "submit",
+        saveTicketManagement
+    );
+
+}
+
+
+/* =================================
+   OPEN MANAGE TICKET
+================================= */
+
+function openTicketManagement(
+    ticketId
+) {
+
+    const ticket =
+        currentTicketDatabase.find(
+            current =>
+                String(current.id) ===
+                String(ticketId)
+        );
+
+
+    if (!ticket) {
+        return;
+    }
+
+
+    currentManagedTicket =
+        ticket;
+
+
+    document.getElementById(
+        "manage-ticket-name"
+    ).value =
+        ticket.name || "";
+
+
+    document.getElementById(
+        "manage-ticket-email"
+    ).value =
+        ticket.email || "";
+
+
+    document.getElementById(
+        "manage-ticket-phone"
+    ).value =
+        ticket.phone || "";
+
+
+    document.getElementById(
+        "manage-ticket-status"
+    ).value =
+        ticket.ticketStatus ||
+        "Valid";
+
+
+    document.getElementById(
+        "manage-booking-id"
+    ).textContent =
+        ticket.id || "—";
+
+
+    document.getElementById(
+        "manage-quantity"
+    ).textContent =
+        Number(
+            ticket.quantity || 0
+        );
+
+
+    document.getElementById(
+        "manage-amount"
+    ).textContent =
+        formatTicketPrice(
+            ticket.amount || 0
+        );
+
+
+    document.getElementById(
+        "manage-payment-status"
+    ).textContent =
+        ticket.paymentStatus ||
+        "Pending";
+
+
+    document.getElementById(
+        "manage-payment-id"
+    ).textContent =
+        ticket.paymentId ||
+        "—";
+
+
+    document.getElementById(
+        "manage-payment-order-id"
+    ).textContent =
+        ticket.paymentOrderId ||
+        "—";
+
+
+    document.getElementById(
+        "manage-created-at"
+    ).textContent =
+        formatTicketDateTime(
+            ticket.createdAt
+        );
+
+
+    document.getElementById(
+        "manage-payment-verified"
+    ).textContent =
+        ticket.paymentVerified
+            ? "Yes"
+            : "No";
+
+
+    document.getElementById(
+        "ticket-manage-message"
+    ).textContent =
+        "";
+
+
+    document.getElementById(
+        "ticket-manage-modal"
+    ).hidden =
+        false;
+
+
+    document.body.classList.add(
+        "ticket-modal-open"
+    );
+
+}
+
+
+/* =================================
+   CLOSE MANAGE TICKET
+================================= */
+
+function closeTicketManagement() {
+
+    const modal =
+        document.getElementById(
+            "ticket-manage-modal"
+        );
+
+
+    if (modal) {
+
+        modal.hidden =
+            true;
+
+    }
+
+
+    document.body.classList.remove(
+        "ticket-modal-open"
+    );
+
+
+    currentManagedTicket =
+        null;
+
+}
+
+
+/* =================================
+   SAVE MANAGE TICKET
+================================= */
+
+async function saveTicketManagement(
+    event
+) {
+
+    event.preventDefault();
+
+
+    if (!currentManagedTicket) {
+        return;
+    }
+
+
+    const saveButton =
+        document.getElementById(
+            "ticket-manage-save"
+        );
+
+
+    const message =
+        document.getElementById(
+            "ticket-manage-message"
+        );
+
+
+    try {
+
+        saveButton.disabled =
+            true;
+
+        saveButton.textContent =
+            "Saving...";
+
+
+        message.textContent =
+            "";
+
+
+        const update = {
+
+            name:
+                document.getElementById(
+                    "manage-ticket-name"
+                ).value.trim(),
+
+            email:
+                document.getElementById(
+                    "manage-ticket-email"
+                ).value.trim(),
+
+            phone:
+                document.getElementById(
+                    "manage-ticket-phone"
+                ).value.trim(),
+
+            ticketStatus:
+                document.getElementById(
+                    "manage-ticket-status"
+                ).value
+
+        };
+
+
+        const response =
+            await fetch(
+
+                `/api/tickets/${encodeURIComponent(
+                    currentManagedTicket.id
+                )}`,
+
+                {
+
+                    method:
+                        "PUT",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body:
+                        JSON.stringify(
+                            update
+                        )
+
+                }
+
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (
+            !response.ok ||
+            !result.success
+        ) {
+
+            throw new Error(
+                result.message ||
+                "Unable to update ticket."
+            );
+
+        }
+
+
+        const index =
+            currentTicketDatabase.findIndex(
+                ticket =>
+                    String(ticket.id) ===
+                    String(result.ticket.id)
+            );
+
+
+        if (index !== -1) {
+
+            currentTicketDatabase[index] =
+                result.ticket;
+
+        }
+
+
+        message.textContent =
+            "Changes saved successfully.";
+
+
+        if (currentManagedShow) {
+
+            renderTicketAnalytics(
+                currentManagedShow,
+                currentTicketDatabase
+            );
+
+        }
+
+
+        renderTicketRows(
+            currentTicketDatabase
+        );
+
+
+        setTimeout(
+            closeTicketManagement,
+            700
+        );
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Manage ticket error:",
+            error
+        );
+
+
+        message.textContent =
+            error.message;
+
+    }
+
+    finally {
+
+        saveButton.disabled =
+            false;
+
+        saveButton.textContent =
+            "Save Changes";
+
+    }
 
 }
 
@@ -1504,7 +2363,8 @@ function setupTicketDatabaseFilters(
                             ticket.name,
                             ticket.email,
                             ticket.phone,
-                            ticket.id
+                            ticket.id,
+                            ticket.paymentId
                         ]
                             .join(" ")
                             .toLowerCase();
@@ -1567,6 +2427,57 @@ function setupTicketDatabaseFilters(
     ticketFilter?.addEventListener(
         "change",
         applyFilters
+    );
+
+}
+
+
+/* =================================
+   FORMAT DATE + TIME
+================================= */
+
+function formatTicketDateTime(
+    value
+) {
+
+    if (!value) {
+        return "—";
+    }
+
+
+    const date =
+        new Date(value);
+
+
+    if (
+        Number.isNaN(
+            date.getTime()
+        )
+    ) {
+
+        return value;
+
+    }
+
+
+    return date.toLocaleString(
+        "en-US",
+        {
+            month:
+                "short",
+
+            day:
+                "numeric",
+
+            year:
+                "numeric",
+
+            hour:
+                "numeric",
+
+            minute:
+                "2-digit"
+        }
     );
 
 }
@@ -1699,7 +2610,8 @@ function formatTicketDate(
         day % 100 !== 11
     ) {
 
-        suffix = "st";
+        suffix =
+            "st";
 
     }
 
@@ -1708,7 +2620,8 @@ function formatTicketDate(
         day % 100 !== 12
     ) {
 
-        suffix = "nd";
+        suffix =
+            "nd";
 
     }
 
@@ -1717,7 +2630,8 @@ function formatTicketDate(
         day % 100 !== 13
     ) {
 
-        suffix = "rd";
+        suffix =
+            "rd";
 
     }
 
@@ -1770,10 +2684,9 @@ function formatTicketPrice(
 
     return (
         "₹" +
-        numericPrice
-            .toLocaleString(
-                "en-IN"
-            )
+        numericPrice.toLocaleString(
+            "en-IN"
+        )
     );
 
 }
@@ -1784,4 +2697,3 @@ function formatTicketPrice(
 ================================= */
 
 loadTicketShows();
-

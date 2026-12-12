@@ -189,10 +189,6 @@
     cursor: pointer;
 }
 
-.ticket-database-tools select option {
-    color: #111111;
-}
-
 
 /* =================================
    TABLE
@@ -425,4 +421,370 @@
 
 .ticket-table-wrapper::-webkit-scrollbar-thumb:hover {
     background: rgba(255, 255, 255, 0.28);
+}
+
+
+
+
+/* =================================
+   DARK SELECT MENUS
+================================= */
+
+.ticket-database-tools select,
+.ticket-form-grid select {
+    color-scheme: dark;
+    background-color: rgba(18, 18, 22, 0.96);
+    color: #ffffff;
+}
+
+.ticket-database-tools select option,
+.ticket-form-grid select option {
+    background: #111114;
+    color: #ffffff;
+}
+
+
+/* =================================
+   PAYMENT ACTIONS
+================================= */
+
+.ticket-payment-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ticket-refund-btn {
+    padding: 8px 12px;
+
+    background: rgba(255, 70, 70, 0.1);
+
+    border: 1px solid rgba(255, 70, 70, 0.28);
+    border-radius: 9px;
+
+    color: #ff9a9a;
+
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 600;
+
+    white-space: nowrap;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.ticket-refund-btn:hover {
+    background: rgba(255, 70, 70, 0.18);
+    border-color: rgba(255, 70, 70, 0.45);
+}
+
+.ticket-partial-refund-btn {
+    background: rgba(255, 190, 50, 0.1);
+    border-color: rgba(255, 190, 50, 0.28);
+    color: #ffd978;
+}
+
+.ticket-partial-refund-btn:hover {
+    background: rgba(255, 190, 50, 0.17);
+    border-color: rgba(255, 190, 50, 0.45);
+}
+
+.ticket-payment-unavailable {
+    color: rgba(255, 255, 255, 0.35);
+}
+
+
+/* =================================
+   MANAGE MODAL
+================================= */
+
+.ticket-modal[hidden] {
+    display: none;
+}
+
+.ticket-modal {
+    position: fixed;
+    inset: 0;
+
+    z-index: 10000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding: 30px;
+}
+
+.ticket-modal-backdrop {
+    position: absolute;
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.76);
+
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.ticket-modal-panel {
+    position: relative;
+    z-index: 1;
+
+    width: min(720px, 100%);
+    max-height: calc(100vh - 60px);
+
+    overflow-y: auto;
+
+    padding: 28px;
+
+    background: rgba(13, 13, 17, 0.98);
+
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+
+    box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.55);
+}
+
+body.ticket-modal-open {
+    overflow: hidden;
+}
+
+
+/* =================================
+   MODAL HEADER
+================================= */
+
+.ticket-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+
+    gap: 20px;
+
+    padding-bottom: 20px;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ticket-modal-header h2 {
+    margin: 0;
+
+    color: #ffffff;
+
+    font-size: 25px;
+}
+
+.ticket-modal-header p {
+    margin: 5px 0 0;
+
+    color: rgba(255, 255, 255, 0.55);
+
+    font-size: 13px;
+}
+
+.ticket-modal-close {
+    width: 38px;
+    height: 38px;
+
+    background: rgba(255, 255, 255, 0.07);
+
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 50%;
+
+    color: #ffffff;
+
+    font-size: 24px;
+    line-height: 1;
+
+    cursor: pointer;
+}
+
+
+/* =================================
+   MANAGE SECTIONS
+================================= */
+
+.ticket-manage-section {
+    padding: 24px 0;
+
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ticket-manage-section h3 {
+    margin: 0 0 18px;
+
+    color: #ffffff;
+
+    font-size: 15px;
+}
+
+
+/* =================================
+   MANAGE FORM
+================================= */
+
+.ticket-form-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 16px;
+}
+
+.ticket-form-grid label {
+    display: flex;
+    flex-direction: column;
+
+    gap: 7px;
+}
+
+.ticket-form-grid label span {
+    color: rgba(255, 255, 255, 0.58);
+
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ticket-form-grid input,
+.ticket-form-grid select {
+    width: 100%;
+    height: 44px;
+
+    box-sizing: border-box;
+
+    padding: 0 13px;
+
+    background: rgba(255, 255, 255, 0.07);
+
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+
+    color: #ffffff;
+
+    font-family: inherit;
+    font-size: 13px;
+
+    outline: none;
+}
+
+.ticket-form-grid input:focus,
+.ticket-form-grid select:focus {
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+
+/* =================================
+   READ ONLY BOOKING INFORMATION
+================================= */
+
+.ticket-readonly-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+}
+
+.ticket-readonly-grid > div {
+    min-width: 0;
+
+    padding: 14px;
+
+    background: rgba(255, 255, 255, 0.045);
+
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+}
+
+.ticket-readonly-grid span {
+    display: block;
+
+    margin-bottom: 6px;
+
+    color: rgba(255, 255, 255, 0.48);
+
+    font-size: 11px;
+}
+
+.ticket-readonly-grid strong {
+    display: block;
+
+    overflow-wrap: anywhere;
+
+    color: rgba(255, 255, 255, 0.9);
+
+    font-size: 13px;
+    font-weight: 600;
+}
+
+
+/* =================================
+   MANAGE MESSAGE
+================================= */
+
+.ticket-manage-message {
+    min-height: 20px;
+
+    margin: 16px 0 0;
+
+    color: #7dffb2;
+
+    font-size: 13px;
+}
+
+
+/* =================================
+   MODAL ACTIONS
+================================= */
+
+.ticket-modal-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    padding-top: 20px;
+}
+
+.ticket-primary-btn,
+.ticket-secondary-btn {
+    min-height: 42px;
+
+    padding: 0 18px;
+
+    border-radius: 10px;
+
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
+}
+
+.ticket-primary-btn {
+    background: #ffffff;
+
+    border: 1px solid #ffffff;
+
+    color: #111111;
+}
+
+.ticket-secondary-btn {
+    background: rgba(255, 255, 255, 0.07);
+
+    border: 1px solid rgba(255, 255, 255, 0.16);
+
+    color: #ffffff;
+}
+
+.ticket-primary-btn:disabled {
+    opacity: 0.55;
+    cursor: wait;
 }
