@@ -68,10 +68,25 @@ const showsRoutes =
 
   require("./routes/admin/shows");
 
-const ticketsRoutes =
 
-  require("./routes/admin/tickets");
+/* =================================
+   TICKET ROUTES
+================================= */
 
+const {
+
+  router: ticketRoutes
+
+} = require("./routes/admin/tickets/ticket");
+
+const ticketPaymentRoutes =
+
+  require("./routes/admin/tickets/ticketpayments");
+
+
+/* =================================
+   ACADEMY ROUTES
+================================= */
 
 const paymentRoutes =
 
@@ -84,10 +99,18 @@ const {
 } = require("./routes/academy/enrollment");
 
 
+/* =================================
+   INDEX ROUTES
+================================= */
+
 const bandconnectRoutes =
 
   require("./routes/index/bandconnect");
 
+
+/* =================================
+   REGISTER ROUTES
+================================= */
 
 app.use(lyricsRoutes);
 
@@ -95,7 +118,9 @@ app.use(chordsRoutes);
 
 app.use(showsRoutes);
 
-app.use(ticketsRoutes);
+app.use(ticketRoutes);
+
+app.use(ticketPaymentRoutes);
 
 app.use(paymentRoutes);
 

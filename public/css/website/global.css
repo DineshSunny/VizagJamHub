@@ -981,3 +981,14 @@ select:-webkit-autofill:focus {
 
 }
 
+
+/* =================================
+   PREVENT BROWSER SWIPE NAVIGATION
+================================= */
+
+html,
+body {
+
+    overscroll-behavior-x: none;
+
+}

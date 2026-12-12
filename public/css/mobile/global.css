@@ -210,3 +210,14 @@ section {
         0 0 24px rgba(0, 212, 255, 0.10);
 
 }
+
+/* =================================
+   PREVENT BROWSER SWIPE NAVIGATION
+================================= */
+
+html,
+body {
+
+    overscroll-behavior-x: none;
+
+}

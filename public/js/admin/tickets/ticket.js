@@ -1,36 +1,1787 @@
-const params = new URLSearchParams(window.location.search);
+/* =================================
+   TICKET MANAGEMENT SHOW CAROUSEL
+================================= */
 
-const event = params.get("event");
+let ticketActiveShowIndex = 0;
+let ticketShowsData = [];
 
-if(event){
-document.getElementById("eventName").innerText =
-event.replace(/-/g," ").toUpperCase();
+let ticketTouchStartX = 0;
+let ticketWheelLocked = false;
+
+
+/* =================================
+   LOAD SHOWS
+================================= */
+
+async function loadTicketShows() {
+
+    const container =
+        document.getElementById("shows-container");
+
+    if (!container) {
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch("/api/shows");
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Unable to load shows."
+            );
+
+        }
+
+
+        ticketShowsData =
+            await response.json();
+
+
+        container.innerHTML = "";
+
+
+        if (
+            !Array.isArray(ticketShowsData) ||
+            ticketShowsData.length === 0
+        ) {
+
+            container.innerHTML = `
+                <div class="no-shows">
+                    No shows available.
+                </div>
+            `;
+
+            return;
+
+        }
+
+
+        ticketShowsData.forEach(
+            (show, index) => {
+
+                const item =
+                    document.createElement("div");
+
+                item.className =
+                    "index-show-item";
+
+
+                /* =================================
+                   SHOW CARD
+                ================================= */
+
+                const card =
+                    document.createElement("div");
+
+                card.className =
+                    "index-show-card";
+
+
+                /* =================================
+                   SHOW POSTER
+                ================================= */
+
+                const posterFrame =
+                    document.createElement("div");
+
+                posterFrame.className =
+                    "index-show-poster";
+
+
+                if (show.poster) {
+
+                    const poster =
+                        document.createElement("img");
+
+                    poster.src =
+                        show.poster;
+
+                    poster.alt =
+                        show.title ||
+                        "Vizag JamHub Show";
+
+                    poster.loading =
+                        "lazy";
+
+
+                    posterFrame.appendChild(
+                        poster
+                    );
+
+                }
+
+                else {
+
+                    const posterPlaceholder =
+                        document.createElement("div");
+
+                    posterPlaceholder.className =
+                        "index-show-poster-empty";
+
+                    posterPlaceholder.textContent =
+                        "SHOW";
+
+
+                    posterFrame.appendChild(
+                        posterPlaceholder
+                    );
+
+                }
+
+
+                /* =================================
+                   SHOW INFORMATION
+                ================================= */
+
+                const title =
+                    document.createElement("h2");
+
+                title.className =
+                    "index-show-title";
+
+                title.textContent =
+                    show.title ||
+                    "Untitled Show";
+
+
+                const date =
+                    document.createElement("p");
+
+                date.className =
+                    "index-show-date";
+
+                date.textContent =
+                    formatTicketDate(
+                        show.date
+                    );
+
+
+                const price =
+                    document.createElement("p");
+
+                price.className =
+                    "index-show-price";
+
+                price.textContent =
+                    formatTicketPrice(
+                        show.price
+                    );
+
+
+                /* =================================
+                   BUILD CARD
+                ================================= */
+
+                card.appendChild(
+                    posterFrame
+                );
+
+                card.appendChild(
+                    title
+                );
+
+                card.appendChild(
+                    date
+                );
+
+                card.appendChild(
+                    price
+                );
+
+
+                item.appendChild(
+                    card
+                );
+
+
+                container.appendChild(
+                    item
+                );
+
+
+                /* =================================
+                   SHOW CARD CLICK
+                ================================= */
+
+                item.addEventListener(
+                    "click",
+                    function() {
+
+                        /*
+                         * Side card:
+                         * move to center.
+                         */
+
+                        if (
+                            index !==
+                            ticketActiveShowIndex
+                        ) {
+
+                            ticketActiveShowIndex =
+                                index;
+
+                            updateTicketShowsCarousel();
+
+                            return;
+
+                        }
+
+
+                        /*
+                         * Active card:
+                         * open ticket management.
+                         */
+
+                        selectTicketShow(
+                            show
+                        );
+
+                    }
+                );
+
+            }
+        );
+
+
+        updateTicketShowsCarousel();
+
+        setupTicketShowsControls(
+            container
+        );
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Ticket Management:",
+            error
+        );
+
+
+        container.innerHTML = `
+            <div class="no-shows">
+                Unable to load shows.
+            </div>
+        `;
+
+    }
+
 }
 
-const form = document.getElementById("ticketForm");
 
-form.addEventListener("submit", async function(e){
+/* =================================
+   UPDATE 3D CAROUSEL
+================================= */
 
-e.preventDefault();
+function updateTicketShowsCarousel() {
 
-const formData = new FormData(form);
+    const items =
+        document.querySelectorAll(
+            "#shows-container .index-show-item"
+        );
 
-const data = Object.fromEntries(formData);
 
-data.event = event;
+    items.forEach(
+        (item, index) => {
 
-await fetch("/tickets",{
+            item.classList.remove(
+                "active",
+                "left",
+                "right",
+                "far-left",
+                "far-right",
+                "hidden"
+            );
 
-method:"POST",
 
-headers:{
-"Content-Type":"application/json"
-},
+            const difference =
+                index -
+                ticketActiveShowIndex;
 
-body:JSON.stringify(data)
 
-});
+            if (difference === 0) {
 
-alert("Ticket booked!");
+                item.classList.add(
+                    "active"
+                );
 
-});
+            }
+
+            else if (
+                difference === -1
+            ) {
+
+                item.classList.add(
+                    "left"
+                );
+
+            }
+
+            else if (
+                difference === 1
+            ) {
+
+                item.classList.add(
+                    "right"
+                );
+
+            }
+
+            else if (
+                difference === -2
+            ) {
+
+                item.classList.add(
+                    "far-left"
+                );
+
+            }
+
+            else if (
+                difference === 2
+            ) {
+
+                item.classList.add(
+                    "far-right"
+                );
+
+            }
+
+            else {
+
+                item.classList.add(
+                    "hidden"
+                );
+
+            }
+
+        }
+    );
+
+}
+
+
+/* =================================
+   NEXT SHOW
+================================= */
+
+function ticketNextShow() {
+
+    if (
+        ticketActiveShowIndex <
+        ticketShowsData.length - 1
+    ) {
+
+        ticketActiveShowIndex++;
+
+        updateTicketShowsCarousel();
+
+        return true;
+
+    }
+
+    return false;
+
+}
+
+
+/* =================================
+   PREVIOUS SHOW
+================================= */
+
+function ticketPreviousShow() {
+
+    if (
+        ticketActiveShowIndex > 0
+    ) {
+
+        ticketActiveShowIndex--;
+
+        updateTicketShowsCarousel();
+
+        return true;
+
+    }
+
+    return false;
+
+}
+
+
+/* =================================
+   CAROUSEL CONTROLS
+================================= */
+
+function setupTicketShowsControls(
+    container
+) {
+
+    container.addEventListener(
+        "wheel",
+        function(event) {
+
+            const activeCard =
+                container.querySelector(
+                    ".index-show-item.active"
+                );
+
+
+            if (!activeCard) {
+                return;
+            }
+
+
+            const rect =
+                activeCard
+                    .getBoundingClientRect();
+
+
+            const pointerOverActiveCard =
+                event.clientX >=
+                    rect.left &&
+                event.clientX <=
+                    rect.right &&
+                event.clientY >=
+                    rect.top &&
+                event.clientY <=
+                    rect.bottom;
+
+
+            if (
+                !pointerOverActiveCard
+            ) {
+
+                return;
+
+            }
+
+
+            const movement =
+                Math.abs(event.deltaX) >
+                Math.abs(event.deltaY)
+                    ? event.deltaX
+                    : event.deltaY;
+
+
+            if (
+                Math.abs(movement) < 10
+            ) {
+
+                return;
+
+            }
+
+
+            const movingForward =
+                movement > 0;
+
+            const movingBackward =
+                movement < 0;
+
+
+            const canMoveForward =
+                ticketActiveShowIndex <
+                ticketShowsData.length - 1;
+
+            const canMoveBackward =
+                ticketActiveShowIndex > 0;
+
+
+            /*
+             * At either end of the carousel,
+             * allow normal page scrolling.
+             */
+
+            if (
+                movingForward &&
+                !canMoveForward
+            ) {
+
+                return;
+
+            }
+
+
+            if (
+                movingBackward &&
+                !canMoveBackward
+            ) {
+
+                return;
+
+            }
+
+
+            event.preventDefault();
+
+
+            if (
+                ticketWheelLocked
+            ) {
+
+                return;
+
+            }
+
+
+            ticketWheelLocked =
+                true;
+
+
+            if (
+                movingForward
+            ) {
+
+                ticketNextShow();
+
+            }
+
+            else if (
+                movingBackward
+            ) {
+
+                ticketPreviousShow();
+
+            }
+
+
+            setTimeout(
+                function() {
+
+                    ticketWheelLocked =
+                        false;
+
+                },
+                420
+            );
+
+        },
+        {
+            passive: false
+        }
+    );
+
+
+    /* =================================
+       TOUCH START
+    ================================= */
+
+    container.addEventListener(
+        "touchstart",
+        function(event) {
+
+            if (
+                event.touches.length !== 1
+            ) {
+
+                return;
+
+            }
+
+
+            ticketTouchStartX =
+                event.touches[0]
+                    .clientX;
+
+        },
+        {
+            passive: true
+        }
+    );
+
+
+    /* =================================
+       TOUCH END
+    ================================= */
+
+    container.addEventListener(
+        "touchend",
+        function(event) {
+
+            if (
+                event.changedTouches
+                    .length !== 1
+            ) {
+
+                return;
+
+            }
+
+
+            const touchEndX =
+                event
+                    .changedTouches[0]
+                    .clientX;
+
+
+            const difference =
+                ticketTouchStartX -
+                touchEndX;
+
+
+            if (
+                Math.abs(
+                    difference
+                ) < 45
+            ) {
+
+                return;
+
+            }
+
+
+            if (
+                difference > 0
+            ) {
+
+                ticketNextShow();
+
+            }
+
+            else {
+
+                ticketPreviousShow();
+
+            }
+
+        },
+        {
+            passive: true
+        }
+    );
+
+}
+
+
+/* =================================
+   SELECT SHOW
+================================= */
+
+async function selectTicketShow(
+    show
+) {
+
+    if (
+        !show ||
+        !show.id
+    ) {
+
+        return;
+
+    }
+
+
+    const analyticsSection =
+        document.getElementById(
+            "ticket-analytics"
+        );
+
+
+    const customersSection =
+        document.getElementById(
+            "ticket-customers"
+        );
+
+
+    if (
+        !analyticsSection ||
+        !customersSection
+    ) {
+
+        return;
+
+    }
+
+
+    analyticsSection.dataset.showId =
+        show.id;
+
+    customersSection.dataset.showId =
+        show.id;
+
+
+    analyticsSection.hidden =
+        false;
+
+    customersSection.hidden =
+        false;
+
+
+    analyticsSection.innerHTML = `
+        <div class="ticket-selected-show">
+
+            <h2>
+                ${escapeTicketHTML(
+                    show.title ||
+                    "Show"
+                )}
+            </h2>
+
+            <p>
+                Loading ticket analytics...
+            </p>
+
+        </div>
+    `;
+
+
+    customersSection.innerHTML = `
+        <div class="ticket-database-loading">
+            Loading ticket database...
+        </div>
+    `;
+
+
+    analyticsSection.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+    });
+
+
+    await loadShowTickets(
+        show
+    );
+
+}
+
+
+/* =================================
+   LOAD SELECTED SHOW TICKETS
+================================= */
+
+async function loadShowTickets(
+    show
+) {
+
+    try {
+
+        const response =
+            await fetch(
+                `/api/tickets?showId=${encodeURIComponent(
+                    show.id
+                )}`
+            );
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Unable to load tickets."
+            );
+
+        }
+
+
+        const tickets =
+            await response.json();
+
+
+        const showTickets =
+            Array.isArray(tickets)
+                ? tickets
+                : [];
+
+
+        renderTicketAnalytics(
+            show,
+            showTickets
+        );
+
+
+        renderTicketDatabase(
+            show,
+            showTickets
+        );
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Ticket database:",
+            error
+        );
+
+
+        const analyticsSection =
+            document.getElementById(
+                "ticket-analytics"
+            );
+
+
+        const customersSection =
+            document.getElementById(
+                "ticket-customers"
+            );
+
+
+        if (analyticsSection) {
+
+            analyticsSection.innerHTML = `
+                <div class="ticket-error">
+                    Unable to load ticket analytics.
+                </div>
+            `;
+
+        }
+
+
+        if (customersSection) {
+
+            customersSection.innerHTML = `
+                <div class="ticket-error">
+                    Unable to load ticket database.
+                </div>
+            `;
+
+        }
+
+    }
+
+}
+
+/* =================================
+   TICKET ANALYTICS
+================================= */
+
+function renderTicketAnalytics(
+    show,
+    tickets
+) {
+
+    const analyticsSection =
+        document.getElementById(
+            "ticket-analytics"
+        );
+
+
+    if (!analyticsSection) {
+        return;
+    }
+
+
+    const totalTicketsSold =
+        tickets.reduce(
+            (total, ticket) =>
+                total +
+                Number(
+                    ticket.quantity || 0
+                ),
+            0
+        );
+
+
+    const totalRevenue =
+        tickets.reduce(
+            (total, ticket) => {
+
+                const status =
+                    String(
+                        ticket.paymentStatus ||
+                        ""
+                    ).toLowerCase();
+
+
+                if (
+                    status === "failed" ||
+                    status === "refunded"
+                ) {
+
+                    return total;
+
+                }
+
+
+                return (
+                    total +
+                    Number(
+                        ticket.amount || 0
+                    )
+                );
+
+            },
+            0
+        );
+
+
+    const totalOrders =
+        tickets.length;
+
+
+    const validTickets =
+        countTicketQuantityByStatus(
+            tickets,
+            "valid"
+        );
+
+
+    const refundedTickets =
+        countTicketQuantityByStatus(
+            tickets,
+            "refunded"
+        );
+
+
+    const cancelledTickets =
+        countTicketQuantityByStatus(
+            tickets,
+            "cancelled"
+        );
+
+
+    analyticsSection.innerHTML = `
+        <div class="ticket-selected-show">
+
+            <div class="ticket-selected-show-heading">
+
+                <h2>
+                    ${escapeTicketHTML(
+                        show.title ||
+                        "Show"
+                    )}
+                </h2>
+
+                <p>
+                    Ticket Analytics
+                </p>
+
+            </div>
+
+
+            <div class="ticket-analytics-grid">
+
+                <div class="ticket-analytics-card">
+
+                    <span class="ticket-analytics-label">
+                        Tickets Sold
+                    </span>
+
+                    <strong>
+                        ${totalTicketsSold}
+                    </strong>
+
+                </div>
+
+
+                <div class="ticket-analytics-card">
+
+                    <span class="ticket-analytics-label">
+                        Revenue
+                    </span>
+
+                    <strong>
+                        ${formatTicketPrice(
+                            totalRevenue
+                        )}
+                    </strong>
+
+                </div>
+
+
+                <div class="ticket-analytics-card">
+
+                    <span class="ticket-analytics-label">
+                        Orders
+                    </span>
+
+                    <strong>
+                        ${totalOrders}
+                    </strong>
+
+                </div>
+
+
+                <div class="ticket-analytics-card">
+
+                    <span class="ticket-analytics-label">
+                        Valid
+                    </span>
+
+                    <strong>
+                        ${validTickets}
+                    </strong>
+
+                </div>
+
+
+                <div class="ticket-analytics-card">
+
+                    <span class="ticket-analytics-label">
+                        Refunded
+                    </span>
+
+                    <strong>
+                        ${refundedTickets}
+                    </strong>
+
+                </div>
+
+
+                <div class="ticket-analytics-card">
+
+                    <span class="ticket-analytics-label">
+                        Cancelled
+                    </span>
+
+                    <strong>
+                        ${cancelledTickets}
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </div>
+    `;
+
+}
+
+
+/* =================================
+   COUNT TICKET STATUS
+================================= */
+
+function countTicketQuantityByStatus(
+    tickets,
+    status
+) {
+
+    return tickets.reduce(
+        (total, ticket) => {
+
+            const ticketStatus =
+                String(
+                    ticket.ticketStatus ||
+                    ""
+                ).toLowerCase();
+
+
+            if (
+                ticketStatus !==
+                status.toLowerCase()
+            ) {
+
+                return total;
+
+            }
+
+
+            return (
+                total +
+                Number(
+                    ticket.quantity || 0
+                )
+            );
+
+        },
+        0
+    );
+
+}
+
+
+/* =================================
+   TICKET DATABASE
+================================= */
+
+function renderTicketDatabase(
+    show,
+    tickets
+) {
+
+    const customersSection =
+        document.getElementById(
+            "ticket-customers"
+        );
+
+
+    if (!customersSection) {
+        return;
+    }
+
+
+    customersSection.innerHTML = `
+        <div class="ticket-database">
+
+            <div class="ticket-database-header">
+
+                <div>
+
+                    <h2>
+                        Ticket Database
+                    </h2>
+
+                    <p>
+                        ${escapeTicketHTML(
+                            show.title ||
+                            "Show"
+                        )}
+                    </p>
+
+                </div>
+
+
+                <div class="ticket-database-tools">
+
+                    <input
+                        type="search"
+                        id="ticket-search"
+                        placeholder="Search tickets..."
+                        autocomplete="off"
+                    >
+
+
+                    <select id="ticket-payment-filter">
+
+                        <option value="">
+                            All Payments
+                        </option>
+
+                        <option value="paid">
+                            Paid
+                        </option>
+
+                        <option value="pending">
+                            Pending
+                        </option>
+
+                        <option value="partially refunded">
+                            Partially Refunded
+                        </option>
+
+                        <option value="refunded">
+                            Refunded
+                        </option>
+
+                        <option value="failed">
+                            Failed
+                        </option>
+
+                    </select>
+
+
+                    <select id="ticket-status-filter">
+
+                        <option value="">
+                            All Tickets
+                        </option>
+
+                        <option value="valid">
+                            Valid
+                        </option>
+
+                        <option value="used">
+                            Used
+                        </option>
+
+                        <option value="cancelled">
+                            Cancelled
+                        </option>
+
+                        <option value="refunded">
+                            Refunded
+                        </option>
+
+                    </select>
+
+                </div>
+
+            </div>
+
+
+            <div class="ticket-table-wrapper">
+
+                <table class="ticket-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Customer
+                            </th>
+
+                            <th>
+                                Booking ID
+                            </th>
+
+                            <th>
+                                Qty
+                            </th>
+
+                            <th>
+                                Amount
+                            </th>
+
+                            <th>
+                                Payment
+                            </th>
+
+                            <th>
+                                Ticket
+                            </th>
+
+                            <th>
+                                Actions
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="ticket-table-body">
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <div
+                id="ticket-empty-state"
+                class="ticket-empty-state"
+                hidden
+            >
+                No ticket records found.
+            </div>
+
+        </div>
+    `;
+
+
+    renderTicketRows(
+        tickets
+    );
+
+
+    setupTicketDatabaseFilters(
+        tickets
+    );
+
+}
+
+
+/* =================================
+   RENDER TICKET ROWS
+================================= */
+
+function renderTicketRows(
+    tickets
+) {
+
+    const tableBody =
+        document.getElementById(
+            "ticket-table-body"
+        );
+
+
+    const emptyState =
+        document.getElementById(
+            "ticket-empty-state"
+        );
+
+
+    if (
+        !tableBody ||
+        !emptyState
+    ) {
+
+        return;
+
+    }
+
+
+    tableBody.innerHTML = "";
+
+
+    if (
+        !Array.isArray(tickets) ||
+        tickets.length === 0
+    ) {
+
+        emptyState.hidden =
+            false;
+
+        return;
+
+    }
+
+
+    emptyState.hidden =
+        true;
+
+
+    tickets.forEach(
+        ticket => {
+
+            const row =
+                document.createElement(
+                    "tr"
+                );
+
+
+            const paymentStatus =
+                ticket.paymentStatus ||
+                "Pending";
+
+
+            const ticketStatus =
+                ticket.ticketStatus ||
+                "Valid";
+
+
+            row.innerHTML = `
+
+                <td>
+
+                    <div class="ticket-customer">
+
+                        <strong>
+                            ${escapeTicketHTML(
+                                ticket.name ||
+                                "Unknown"
+                            )}
+                        </strong>
+
+                        <span>
+                            ${escapeTicketHTML(
+                                ticket.email ||
+                                ""
+                            )}
+                        </span>
+
+                    </div>
+
+                </td>
+
+
+                <td>
+                    ${escapeTicketHTML(
+                        ticket.id ||
+                        ""
+                    )}
+                </td>
+
+
+                <td>
+                    ${Number(
+                        ticket.quantity || 0
+                    )}
+                </td>
+
+
+                <td>
+                    ${formatTicketPrice(
+                        ticket.amount || 0
+                    )}
+                </td>
+
+
+                <td>
+
+                    <span
+                        class="
+                            ticket-status-badge
+                            ${getTicketStatusClass(
+                                paymentStatus
+                            )}
+                        "
+                    >
+                        ${escapeTicketHTML(
+                            paymentStatus
+                        )}
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <span
+                        class="
+                            ticket-status-badge
+                            ${getTicketStatusClass(
+                                ticketStatus
+                            )}
+                        "
+                    >
+                        ${escapeTicketHTML(
+                            ticketStatus
+                        )}
+                    </span>
+
+                </td>
+
+
+                <td>
+
+                    <button
+                        type="button"
+                        class="ticket-actions-btn"
+                        data-ticket-id="${escapeTicketHTML(
+                            ticket.id ||
+                            ""
+                        )}"
+                    >
+                        Manage
+                    </button>
+
+                </td>
+
+            `;
+
+
+            tableBody.appendChild(
+                row
+            );
+
+        }
+    );
+
+}
+
+
+/* =================================
+   DATABASE FILTERS
+================================= */
+
+function setupTicketDatabaseFilters(
+    tickets
+) {
+
+    const search =
+        document.getElementById(
+            "ticket-search"
+        );
+
+
+    const paymentFilter =
+        document.getElementById(
+            "ticket-payment-filter"
+        );
+
+
+    const ticketFilter =
+        document.getElementById(
+            "ticket-status-filter"
+        );
+
+
+    function applyFilters() {
+
+        const searchValue =
+            String(
+                search?.value || ""
+            )
+                .trim()
+                .toLowerCase();
+
+
+        const paymentValue =
+            String(
+                paymentFilter?.value || ""
+            ).toLowerCase();
+
+
+        const ticketValue =
+            String(
+                ticketFilter?.value || ""
+            ).toLowerCase();
+
+
+        const filteredTickets =
+            tickets.filter(
+                ticket => {
+
+                    const searchable =
+                        [
+                            ticket.name,
+                            ticket.email,
+                            ticket.phone,
+                            ticket.id
+                        ]
+                            .join(" ")
+                            .toLowerCase();
+
+
+                    const matchesSearch =
+                        !searchValue ||
+                        searchable.includes(
+                            searchValue
+                        );
+
+
+                    const matchesPayment =
+                        !paymentValue ||
+                        String(
+                            ticket.paymentStatus ||
+                            ""
+                        ).toLowerCase() ===
+                        paymentValue;
+
+
+                    const matchesTicket =
+                        !ticketValue ||
+                        String(
+                            ticket.ticketStatus ||
+                            ""
+                        ).toLowerCase() ===
+                        ticketValue;
+
+
+                    return (
+                        matchesSearch &&
+                        matchesPayment &&
+                        matchesTicket
+                    );
+
+                }
+            );
+
+
+        renderTicketRows(
+            filteredTickets
+        );
+
+    }
+
+
+    search?.addEventListener(
+        "input",
+        applyFilters
+    );
+
+
+    paymentFilter?.addEventListener(
+        "change",
+        applyFilters
+    );
+
+
+    ticketFilter?.addEventListener(
+        "change",
+        applyFilters
+    );
+
+}
+
+
+/* =================================
+   STATUS CLASS
+================================= */
+
+function getTicketStatusClass(
+    status
+) {
+
+    return (
+        "ticket-status-" +
+        String(status || "")
+            .trim()
+            .toLowerCase()
+            .replace(/\s+/g, "-")
+    );
+
+}
+
+
+/* =================================
+   SAFE HTML
+================================= */
+
+function escapeTicketHTML(
+    value
+) {
+
+    return String(value)
+        .replace(
+            /&/g,
+            "&amp;"
+        )
+        .replace(
+            /</g,
+            "&lt;"
+        )
+        .replace(
+            />/g,
+            "&gt;"
+        )
+        .replace(
+            /"/g,
+            "&quot;"
+        )
+        .replace(
+            /'/g,
+            "&#039;"
+        );
+
+}
+
+
+/* =================================
+   FORMAT SHOW DATE
+================================= */
+
+function formatTicketDate(
+    dateString
+) {
+
+    if (!dateString) {
+        return "";
+    }
+
+
+    const parts =
+        dateString.split("-");
+
+
+    if (
+        parts.length !== 3
+    ) {
+
+        return dateString;
+
+    }
+
+
+    const year =
+        Number(parts[0]);
+
+    const month =
+        Number(parts[1]);
+
+    const day =
+        Number(parts[2]);
+
+
+    const monthNames = [
+
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December"
+
+    ];
+
+
+    if (
+        !year ||
+        month < 1 ||
+        month > 12 ||
+        !day
+    ) {
+
+        return dateString;
+
+    }
+
+
+    let suffix =
+        "th";
+
+
+    if (
+        day % 10 === 1 &&
+        day % 100 !== 11
+    ) {
+
+        suffix = "st";
+
+    }
+
+    else if (
+        day % 10 === 2 &&
+        day % 100 !== 12
+    ) {
+
+        suffix = "nd";
+
+    }
+
+    else if (
+        day % 10 === 3 &&
+        day % 100 !== 13
+    ) {
+
+        suffix = "rd";
+
+    }
+
+
+    return (
+        monthNames[
+            month - 1
+        ] +
+        " " +
+        day +
+        suffix
+    );
+
+}
+
+
+/* =================================
+   FORMAT TICKET PRICE
+================================= */
+
+function formatTicketPrice(
+    price
+) {
+
+    if (
+        price === undefined ||
+        price === null ||
+        price === ""
+    ) {
+
+        return "";
+
+    }
+
+
+    const numericPrice =
+        Number(price);
+
+
+    if (
+        Number.isNaN(
+            numericPrice
+        )
+    ) {
+
+        return String(price);
+
+    }
+
+
+    return (
+        "₹" +
+        numericPrice
+            .toLocaleString(
+                "en-IN"
+            )
+    );
+
+}
+
+
+/* =================================
+   INITIALIZE TICKET MANAGEMENT
+================================= */
+
+loadTicketShows();
+

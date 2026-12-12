@@ -1156,7 +1156,8 @@ VizagJamHub/
 │   │       │   │   ├── admin.css
 │   │       │   │   ├── chords.css
 │   │       │   │   ├── lyrics.css
-│   │       │   │   └── shows.css
+│   │       │   │   ├── shows.css
+│   │       │   │   └── ticket.css
 │   │       │   │
 │   │       │   ├── about.css
 │   │       │   ├── academy.css
@@ -1294,10 +1295,13 @@ VizagJamHub/
 │   │   │   └── payment.js
 │   │   │
 │   │   ├── admin/
+│   │   │   ├── tickets/
+│   │   │   │   ├── ticket.js
+│   │   │   │   └── ticketpayments.js
+│   │   │   │
 │   │   │   ├── chords.js
 │   │   │   ├── lyrics.js
-│   │   │   ├── shows.js
-│   │   │   └── tickets.js
+│   │   │   └── shows.js
 │   │   │
 │   │   └── index/
 │   │       └── bandconnect.js

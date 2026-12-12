@@ -1,122 +1,201 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
 
-<title>Buy Tickets</title>
+    <meta charset="UTF-8">
 
-<link rel="stylesheet" href="css/style.css">
-  <!-- MOBILE VIEW -->
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<style>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-/* BUY TICKET LAYOUT */
+    <title>Buy Tickets | Vizag JamHub</title>
 
-.ticket-wrapper{
-max-width:700px;
-margin:80px auto;
-text-align:center;
-}
 
-.ticket-info{
-display:flex;
-align-items:center;
-gap:20px;
-justify-content:center;
-margin-bottom:25px;
-}
+    <!-- WEBSITE CSS -->
 
-.ticket-info img{
-width:120px;
-border-radius:8px;
-}
+    <link
+        rel="stylesheet"
+        href="/css/website/global.css"
+    >
 
-.ticket-details{
-text-align:left;
-}
+    <link
+        rel="stylesheet"
+        href="/css/website/buttons.css"
+    >
 
-#ticketForm{
-display:flex;
-flex-direction:column;
-gap:15px;
-max-width:400px;
-margin:0 auto;
-}
+    <link
+        rel="stylesheet"
+        href="/css/website/pages/admin/ticket.css"
+    >
 
-</style>
+
+    <!-- RAZORPAY -->
+
+    <script
+        src="https://checkout.razorpay.com/v1/checkout.js">
+    </script>
 
 </head>
 
+
 <body>
 
-<div class="ticket-wrapper">
 
-<h2>Buy Tickets</h2>
-
-<div class="ticket-info">
-
-<img id="poster">
-
-<div class="ticket-details">
-
-<h3 id="title"></h3>
-
-<p id="venue"></p>
-
-<p id="date"></p>
-
-<p id="time"></p>
-
-<p id="price"></p>
-
-</div>
-
-</div>
+    <main class="ticket-wrapper">
 
 
-<form id="ticketForm">
+        <h1>
+            BUY TICKETS
+        </h1>
 
-<input
-type="text"
-id="name"
-placeholder="Your Name"
-required
->
 
-<input
-type="tel"
-id="phone"
-placeholder="Phone Number"
-pattern="[0-9]{10}"
-maxlength="10"
-inputmode="numeric"
-required
->
+        <!-- SHOW INFORMATION -->
 
-<input
-type="email"
-id="email"
-placeholder="Email (optional)"
->
+        <section class="ticket-info">
 
-<input
-type="number"
-id="quantity"
-value="1"
-min="1"
->
 
-<p id="total"></p>
+            <div
+                id="ticket-poster"
+                class="ticket-poster"
+            >
 
-<button type="submit" class="glow-button">
-Buy Tickets
-</button>
+                <img
+                    id="poster"
+                    alt="Show Poster"
+                    hidden
+                >
 
-</form>
+                <div
+                    id="poster-placeholder"
+                    class="index-show-poster-empty"
+                >
+                    SHOW
+                </div>
 
-</div>
+            </div>
 
-<script src="js/buy-ticket.js"></script>
+
+            <div class="ticket-details">
+
+                <h2 id="title">
+                    Loading Show...
+                </h2>
+
+                <p id="venue"></p>
+
+                <p id="date"></p>
+
+                <p id="time"></p>
+
+                <p id="price"></p>
+
+            </div>
+
+
+        </section>
+
+
+        <!-- TICKET FORM -->
+
+        <form id="ticketForm">
+
+
+            <input
+                type="text"
+                id="name"
+                placeholder="Your Name"
+                autocomplete="name"
+                required
+            >
+
+
+            <input
+                type="tel"
+                id="phone"
+                placeholder="Phone Number"
+                inputmode="tel"
+                autocomplete="tel"
+                required
+            >
+
+
+            <input
+                type="email"
+                id="email"
+                placeholder="Email Address"
+                autocomplete="email"
+                required
+            >
+
+
+            <label for="quantity">
+                Number of Tickets
+            </label>
+
+
+            <input
+                type="number"
+                id="quantity"
+                value="1"
+                min="1"
+                max="10"
+                required
+            >
+
+
+            <p id="total">
+                Total: ₹0
+            </p>
+
+
+            <p
+                id="ticket-message"
+                aria-live="polite"
+            ></p>
+
+
+            <button
+                type="submit"
+                id="buy-ticket-button"
+                class="glow-button"
+            >
+                PAY & BUY TICKETS
+            </button>
+
+
+        </form>
+
+
+        <!-- SUCCESS -->
+
+        <section
+            id="ticket-success"
+            hidden
+        >
+
+            <h2>
+                PAYMENT SUCCESSFUL
+            </h2>
+
+            <p>
+                Your ticket has been confirmed.
+            </p>
+
+            <p>
+                Booking ID:
+                <strong id="booking-id"></strong>
+            </p>
+
+        </section>
+
+
+    </main>
+
+
+    <script src="/js/admin/tickets/buyticket.js"></script>
+
 
 </body>
 
