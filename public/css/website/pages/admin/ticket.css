@@ -424,8 +424,6 @@
 }
 
 
-
-
 /* =================================
    DARK SELECT MENUS
 ================================= */
@@ -496,7 +494,6 @@
 .ticket-payment-unavailable {
     color: rgba(255, 255, 255, 0.35);
 }
-
 
 /* =================================
    MANAGE MODAL
@@ -801,30 +798,25 @@ body.ticket-modal-open {
     gap: 6px;
 }
 
-
 .ticket-usage-status {
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.7px;
 }
 
-
 .ticket-not-used {
     color: rgba(255, 255, 255, 0.55);
 }
 
-
 .ticket-used {
     color: #ffb347;
 }
-
 
 .ticket-used-at {
     font-size: 11px;
     line-height: 1.4;
     color: rgba(255, 255, 255, 0.55);
 }
-
 
 
 /* =================================
@@ -1036,7 +1028,6 @@ body.ticket-modal-open {
 ================================= */
 
 .ticket-wrapper {
-
     min-height: 100vh;
 
     display: flex;
@@ -1052,12 +1043,9 @@ body.ticket-modal-open {
     box-sizing: border-box;
 
     text-align: center;
-
 }
 
-
 .ticket-wrapper h1 {
-
     margin: 0;
 
     color: #ffffff;
@@ -1065,15 +1053,14 @@ body.ticket-modal-open {
     font-size: 32px;
 
     font-weight: 700;
-
 }
+
 
 /* =================================
    TICKET MANAGEMENT OPTIONS
 ================================= */
 
 .ticket-management-options {
-
     width: 100%;
 
     margin-top: 35px;
@@ -1085,12 +1072,9 @@ body.ticket-modal-open {
     align-items: center;
 
     gap: 18px;
-
 }
 
-
 .ticket-management-options .glow-button {
-
     width: 240px;
 
     padding: 14px 20px;
@@ -1098,15 +1082,14 @@ body.ticket-modal-open {
     text-align: center;
 
     text-decoration: none;
-
 }
+
 
 /* =================================
    TICKET MANAGEMENT LANDING
 ================================= */
 
 .ticket-wrapper {
-
     position: relative;
 
     z-index: 2;
@@ -1126,12 +1109,9 @@ body.ticket-modal-open {
     padding: 40px 20px;
 
     text-align: center;
-
 }
 
-
 .ticket-wrapper h1 {
-
     margin: 0 0 35px;
 
     color: #ffffff;
@@ -1139,7 +1119,6 @@ body.ticket-modal-open {
     font-size: 32px;
 
     font-weight: 700;
-
 }
 
 
@@ -1148,7 +1127,6 @@ body.ticket-modal-open {
 ================================= */
 
 .ticket-management-options {
-
     display: flex;
 
     flex-direction: column;
@@ -1156,12 +1134,9 @@ body.ticket-modal-open {
     align-items: center;
 
     gap: 18px;
-
 }
 
-
 .ticket-management-btn {
-
     display: flex;
 
     align-items: center;
@@ -1202,27 +1177,21 @@ body.ticket-modal-open {
         background 0.2s ease,
         border-color 0.2s ease,
         transform 0.2s ease;
-
 }
 
-
 .ticket-management-btn:hover {
-
     background: rgba(255, 255, 255, 0.18);
 
     border-color: rgba(255, 255, 255, 0.6);
 
     transform: translateY(-2px);
-
 }
-
 
 /* =================================
    QR SCANNER
 ================================= */
 
 .ticket-scanner-wrapper {
-
     position: relative;
     z-index: 2;
 
@@ -1237,38 +1206,30 @@ body.ticket-modal-open {
     box-sizing: border-box;
 
     text-align: center;
-
 }
 
-
 .ticket-scanner-wrapper h1 {
-
     margin: 0 0 35px;
 
     color: #ffffff;
 
     font-size: 32px;
     font-weight: 700;
-
 }
 
-
 .ticket-scanner-controls {
-
     width: 260px;
 
     display: flex;
     flex-direction: column;
 
     gap: 18px;
-
 }
 
 
 /* SHOW SELECT */
 
 .ticket-scanner-select {
-
     width: 100%;
     height: 48px;
 
@@ -1295,51 +1256,38 @@ body.ticket-modal-open {
     outline: none;
 
     cursor: pointer;
-
 }
 
-
 .ticket-scanner-select option {
-
     background: #111114;
 
     color: #ffffff;
-
 }
 
-
 .ticket-scanner-select:focus {
-
     border-color:
         rgba(255, 255, 255, 0.55);
-
 }
 
 
 /* START BUTTON */
 
 #scanner-start-btn {
-
     width: 100%;
-
 }
 
-
 #scanner-start-btn:disabled {
-
     opacity: 0.35;
 
     cursor: not-allowed;
 
     transform: none;
-
 }
 
 
 /* STATUS */
 
 .scanner-status {
-
     min-height: 18px;
 
     margin: 0;
@@ -1348,30 +1296,22 @@ body.ticket-modal-open {
         rgba(255, 255, 255, 0.65);
 
     font-size: 12px;
-
 }
 
-
 .scanner-status-error {
-
     color: #ff9393;
-
 }
 
 
 /* CAMERA */
 
 .scanner-area {
-
     width: min(500px, 100%);
 
     margin-top: 30px;
-
 }
 
-
 .ticket-qr-reader {
-
     width: 100%;
 
     overflow: hidden;
@@ -1379,21 +1319,16 @@ body.ticket-modal-open {
     border-radius: 16px;
 
     background: #000000;
-
 }
 
 
 /* BACK */
 
 .scanner-back {
-
     margin-top: 30px;
-
 }
 
-
 .scanner-back a {
-
     display: inline-flex;
 
     align-items: center;
@@ -1401,5 +1336,580 @@ body.ticket-modal-open {
     justify-content: center;
 
     text-decoration: none;
+}
 
+
+/* =================================
+   BUY TICKETS
+================================= */
+
+.ticket-wrapper:has(#ticketForm) {
+    justify-content: flex-start;
+
+    width: min(760px, calc(100% - 40px));
+
+    margin: 0 auto;
+
+    padding: 70px 0 80px;
+}
+
+.ticket-wrapper:has(#ticketForm) > h1 {
+    margin: 0 0 30px;
+}
+
+
+/* =================================
+   SHOW INFORMATION
+================================= */
+
+.ticket-wrapper .ticket-info {
+    width: 100%;
+
+    display: grid;
+
+    grid-template-columns: 190px minmax(0, 1fr);
+
+    gap: 28px;
+
+    align-items: center;
+
+    box-sizing: border-box;
+
+    padding: 22px;
+
+    background: transparent;
+
+    border: 1px solid rgba(255, 255, 255, 0.14);
+
+    border-radius: 20px;
+
+    backdrop-filter: blur(18px);
+
+    -webkit-backdrop-filter: blur(18px);
+
+    box-shadow: none;
+
+    text-align: left;
+}
+
+.ticket-wrapper .ticket-poster {
+    width: 190px;
+
+    aspect-ratio: 4 / 5;
+
+    overflow: hidden;
+
+    border-radius: 14px;
+
+    background: rgba(255, 255, 255, 0.06);
+
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.ticket-wrapper .ticket-poster img {
+    width: 100%;
+
+    height: 100%;
+
+    display: block;
+
+    object-fit: cover;
+}
+
+.ticket-wrapper .index-show-poster-empty {
+    width: 100%;
+
+    height: 100%;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    color: rgba(255, 255, 255, 0.35);
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    letter-spacing: 1px;
+}
+
+.ticket-wrapper .ticket-details {
+    min-width: 0;
+}
+
+.ticket-wrapper .ticket-details h2 {
+    margin: 0 0 18px;
+
+    color: #ffffff;
+
+    font-size: 25px;
+
+    line-height: 1.25;
+}
+
+.ticket-wrapper .ticket-details p {
+    margin: 8px 0;
+
+    color: rgba(255, 255, 255, 0.68);
+
+    font-size: 14px;
+
+    line-height: 1.5;
+}
+
+
+/* =================================
+   BUY TICKET FORM
+================================= */
+
+#ticketForm {
+    width: 100%;
+
+    box-sizing: border-box;
+
+    margin-top: 24px;
+
+    padding: 28px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 16px;
+
+    background: transparent;
+
+    border: 1px solid rgba(255, 255, 255, 0.14);
+
+    border-radius: 20px;
+
+    backdrop-filter: blur(18px);
+
+    -webkit-backdrop-filter: blur(18px);
+
+    box-shadow: none;
+
+    text-align: left;
+}
+
+#ticketForm > input {
+    width: 100%;
+
+    height: 48px;
+
+    box-sizing: border-box;
+
+    padding: 0 15px;
+
+    background: rgba(255, 255, 255, 0.07);
+
+    border: 1px solid rgba(255, 255, 255, 0.14);
+
+    border-radius: 10px;
+
+    color: #ffffff;
+
+    font-family: inherit;
+
+    font-size: 14px;
+
+    outline: none;
+
+    transition:
+        border-color 0.2s ease,
+        background 0.2s ease;
+}
+
+#ticketForm > input::placeholder {
+    color: rgba(255, 255, 255, 0.42);
+}
+
+#ticketForm > input:focus {
+    background: rgba(255, 255, 255, 0.09);
+
+    border-color: rgba(255, 255, 255, 0.42);
+}
+
+#ticketForm > label {
+    margin: 4px 0 -8px;
+
+    color: rgba(255, 255, 255, 0.62);
+
+    font-size: 12px;
+
+    font-weight: 600;
+}
+
+
+/* =================================
+   QR MODE
+================================= */
+
+.ticket-qr-mode {
+    margin-top: 6px;
+
+    padding-top: 22px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.ticket-qr-mode h3,
+.ticket-guest-whatsapp h3 {
+    margin: 0 0 16px;
+
+    color: #ffffff;
+
+    font-size: 16px;
+}
+
+.ticket-qr-option {
+    display: flex;
+
+    align-items: flex-start;
+
+    gap: 13px;
+
+    margin-top: 10px;
+
+    padding: 15px;
+
+    background: rgba(255, 255, 255, 0.045);
+
+    border: 1px solid rgba(255, 255, 255, 0.1);
+
+    border-radius: 12px;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.ticket-qr-option:hover {
+    background: rgba(255, 255, 255, 0.075);
+
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.ticket-qr-option input {
+    margin-top: 3px;
+
+    accent-color: #ffffff;
+}
+
+.ticket-qr-option span {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 5px;
+}
+
+.ticket-qr-option strong {
+    color: #ffffff;
+
+    font-size: 12px;
+
+    letter-spacing: 0.3px;
+}
+
+.ticket-qr-option small {
+    color: rgba(255, 255, 255, 0.5);
+
+    font-size: 12px;
+
+    line-height: 1.4;
+}
+
+.ticket-qr-warning {
+    margin: 12px 0 0;
+
+    padding: 12px 14px;
+
+    background: rgba(255, 190, 50, 0.09);
+
+    border: 1px solid rgba(255, 190, 50, 0.2);
+
+    border-radius: 10px;
+
+    color: #ffd978;
+
+    font-size: 12px;
+
+    line-height: 1.5;
+}
+
+
+/* =================================
+   GUEST WHATSAPP
+================================= */
+
+.ticket-guest-whatsapp {
+    margin-top: 6px;
+
+    padding-top: 22px;
+
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.ticket-guest-whatsapp > p {
+    margin: -7px 0 16px;
+
+    color: rgba(255, 255, 255, 0.5);
+
+    font-size: 12px;
+}
+
+#guest-whatsapp-fields {
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 10px;
+}
+
+#guest-whatsapp-fields input {
+    width: 100%;
+
+    height: 46px;
+
+    box-sizing: border-box;
+
+    padding: 0 14px;
+
+    background: rgba(255, 255, 255, 0.07);
+
+    border: 1px solid rgba(255, 255, 255, 0.14);
+
+    border-radius: 10px;
+
+    color: #ffffff;
+
+    font-family: inherit;
+
+    font-size: 13px;
+
+    outline: none;
+}
+
+#guest-whatsapp-fields input::placeholder {
+    color: rgba(255, 255, 255, 0.42);
+}
+
+#guest-whatsapp-fields input:focus {
+    border-color: rgba(255, 255, 255, 0.42);
+}
+
+
+/* =================================
+   TOTAL / MESSAGE / PAY
+================================= */
+
+#total {
+    margin: 8px 0 0;
+
+    color: #ffffff;
+
+    font-size: 20px;
+
+    font-weight: 700;
+
+    text-align: right;
+}
+
+#ticket-message {
+    min-height: 18px;
+
+    margin: 0;
+
+    color: #ff9393;
+
+    font-size: 12px;
+
+    text-align: center;
+}
+
+#buy-ticket-button {
+    width: 100%;
+
+    min-height: 48px;
+
+    margin-top: 2px;
+}
+
+
+/* =================================
+   PURCHASE SUCCESS
+================================= */
+
+#ticket-success {
+    width: 100%;
+
+    box-sizing: border-box;
+
+    margin-top: 24px;
+
+    padding: 32px;
+
+    background: rgba(15, 15, 20, 0.82);
+
+    border: 1px solid rgba(125, 255, 178, 0.22);
+
+    border-radius: 20px;
+
+    backdrop-filter: blur(18px);
+
+    -webkit-backdrop-filter: blur(18px);
+
+    box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.3);
+
+    color: #ffffff;
+
+    text-align: center;
+}
+
+#ticket-success h2 {
+    margin: 0 0 10px;
+
+    color: #7dffb2;
+
+    font-size: 22px;
+}
+
+#ticket-success > p {
+    color: rgba(255, 255, 255, 0.65);
+
+    font-size: 13px;
+}
+
+#booking-id {
+    color: #ffffff;
+}
+
+
+/* =================================
+   GENERATED QR TICKETS
+================================= */
+
+.ticket-qr-results {
+    width: 100%;
+
+    margin-top: 25px;
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(220px, 1fr));
+
+    gap: 16px;
+}
+
+.ticket-qr-results > div {
+    padding: 20px;
+
+    background: rgba(255, 255, 255, 0.055);
+
+    border: 1px solid rgba(255, 255, 255, 0.11);
+
+    border-radius: 15px;
+}
+
+.ticket-qr-results img {
+    width: min(220px, 100%);
+
+    height: auto;
+
+    display: block;
+
+    margin: 15px auto;
+
+    padding: 8px;
+
+    box-sizing: border-box;
+
+    background: #ffffff;
+
+    border-radius: 10px;
+}
+
+.ticket-qr-results strong {
+    color: #ffffff;
+}
+
+.ticket-qr-results p {
+    margin: 7px 0;
+
+    color: rgba(255, 255, 255, 0.6);
+
+    font-size: 12px;
+}
+
+.ticket-delivery-message {
+    margin: 22px 0 0;
+
+    color: rgba(255, 255, 255, 0.58);
+
+    font-size: 12px;
+}
+
+
+/* =================================
+   TICKET QUANTITY
+================================= */
+
+#ticketForm #quantity {
+    width: 150px;
+
+    height: 52px;
+
+    padding: 0 16px;
+
+    box-sizing: border-box;
+
+    background: rgba(255, 255, 255, 0.07);
+
+    color: #ffffff;
+
+    border: 1px solid rgba(255, 255, 255, 0.16);
+
+    border-radius: 12px;
+
+    font-family: inherit;
+
+    font-size: 16px;
+
+    font-weight: 700;
+
+    color-scheme: dark;
+
+    outline: none;
+}
+
+#ticketForm #quantity:focus {
+    background: rgba(255, 255, 255, 0.1);
+
+    border-color:
+        rgba(255, 255, 255, 0.45);
+}
+
+
+/* LARGER NUMBER CONTROLS */
+
+#ticketForm #quantity::-webkit-inner-spin-button {
+    width: 30px;
+
+    height: 40px;
+
+    margin-right: 2px;
+
+    opacity: 1;
+
+    filter: invert(1);
+
+    cursor: pointer;
 }

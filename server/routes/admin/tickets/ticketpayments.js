@@ -5,6 +5,10 @@ const path = require("path");
 const Razorpay = require("razorpay");
 
 const {
+  sendTicketConfirmationEmail
+} = require("./ticketemailnotify");
+
+const {
   findTicketByPaymentId,
   findTicketById,
   createVerifiedTicketBooking,
@@ -863,6 +867,37 @@ router.post(
 
         );
 
+            /* =================================
+         SEND TICKET EMAIL
+      ================================= */
+
+      let emailSent =
+        false;
+
+
+      try {
+
+        await sendTicketConfirmationEmail(
+          ticket,
+          show
+        );
+
+
+        emailSent =
+          true;
+
+      }
+
+      catch (emailError) {
+
+        console.error(
+          "Ticket confirmation email error:",
+          emailError
+        );
+
+      }
+
+
 
       /* =================================
          RETURN SUCCESS
@@ -878,7 +913,21 @@ router.post(
           "Payment verified and ticket created.",
 
         ticket:
-          ticket
+          ticket,
+
+        delivery: {
+
+          email: {
+            sent:
+              emailSent
+          },
+
+          whatsapp: {
+            sent:
+              false
+          }
+
+        }
 
       });
 

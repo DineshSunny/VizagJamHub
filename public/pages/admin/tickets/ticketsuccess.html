@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Payment Successful | Vizag JamHub</title>
+
+
+    <!-- WEBSITE CSS -->
+
+    <link
+        rel="stylesheet"
+        href="/css/website/global.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/css/website/index.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/css/website/buttons.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/css/website/pages/admin/ticket.css"
+    >
+
+</head>
+
+
+<body>
+
+
+    <!-- VIDEO BACKGROUND -->
+
+    <video
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        id="bg-video"
+    >
+
+        <source
+            src="/video/1.mp4"
+            type="video/mp4"
+        >
+
+    </video>
+
+
+    <!-- PAYMENT SUCCESS -->
+
+    <main class="ticket-success-page">
+
+
+        <section class="ticket-success-header">
+
+            <div class="ticket-success-icon">
+                ✓
+            </div>
+
+            <h1>
+                PAYMENT SUCCESSFUL
+            </h1>
+
+            <p>
+                Your booking has been confirmed.
+            </p>
+
+        </section>
+
+
+        <!-- TICKET -->
+
+        <section
+            id="customer-ticket"
+            class="customer-ticket"
+        >
+
+
+            <!-- SHOW -->
+
+            <div class="customer-ticket-show">
+
+                <img
+                    id="success-show-poster"
+                    alt="Show Poster"
+                    hidden
+                >
+
+                <div class="customer-ticket-show-info">
+
+                    <h2 id="success-show-title">
+                        Loading Ticket...
+                    </h2>
+
+                    <p id="success-show-venue"></p>
+
+                    <p id="success-show-date"></p>
+
+                    <p id="success-show-time"></p>
+
+                </div>
+
+            </div>
+
+
+            <!-- BOOKING INFORMATION -->
+
+            <div class="customer-ticket-details">
+
+
+                <div>
+
+                    <span>
+                        Customer
+                    </span>
+
+                    <strong id="success-customer-name">
+                        -
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        Booking ID
+                    </span>
+
+                    <strong id="success-booking-id">
+                        -
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        Quantity
+                    </span>
+
+                    <strong id="success-quantity">
+                        -
+                    </strong>
+
+                </div>
+
+
+                <div>
+
+                    <span>
+                        Amount Paid
+                    </span>
+
+                    <strong id="success-amount">
+                        -
+                    </strong>
+
+                </div>
+
+
+            </div>
+            
+            <!-- EXTRA INFORMATION -->
+
+<section
+    id="success-extra-info"
+    class="customer-ticket-extra-info"
+    hidden
+>
+
+    <h3>
+        IMPORTANT INFORMATION
+    </h3>
+
+    <p id="success-extra-info-text"></p>
+
+</section>
+
+            <!-- QR TICKETS -->
+
+            <section class="customer-ticket-qr-section">
+
+                <h3>
+                    YOUR TICKETS
+                </h3>
+
+                <div
+                    id="success-ticket-qr-results"
+                    class="ticket-qr-results"
+                >
+                </div>
+
+            </section>
+
+
+        </section>
+
+
+        <!-- ACTIONS -->
+
+        <section class="ticket-success-actions">
+
+            <button
+                type="button"
+                id="download-ticket-button"
+                class="glow-button"
+            >
+                DOWNLOAD TICKET
+            </button>
+
+
+            <button
+                type="button"
+                id="print-ticket-button"
+                class="glow-button"
+            >
+                PRINT TICKET
+            </button>
+
+        </section>
+
+
+        <!-- DELIVERY STATUS -->
+
+        <section class="ticket-delivery-status">
+
+            <p id="email-delivery-status">
+                Email delivery pending...
+            </p>
+
+            <p id="whatsapp-delivery-status">
+                WhatsApp delivery pending...
+            </p>
+
+        </section>
+
+
+        <!-- ERROR -->
+
+        <p
+            id="ticket-success-message"
+            aria-live="polite"
+        ></p>
+
+
+    </main>
+
+
+    <script src="/js/admin/tickets/ticketsuccess.js"></script>
+
+
+</body>
+
+</html>

@@ -877,7 +877,6 @@ function openRazorpay(
 
 }
 
-
 /* =================================
    PAYMENT SUCCESS
 ================================= */
@@ -906,31 +905,42 @@ async function handlePaymentSuccess(
             );
 
 
-        document.getElementById(
-            "ticketForm"
-        ).hidden =
-            true;
+        /* =================================
+           SAVE SUCCESS DATA
+        ================================= */
 
+sessionStorage.setItem(
+    "vjhTicketSuccess",
+    JSON.stringify({
 
-        document.getElementById(
-            "ticket-success"
-        ).hidden =
-            false;
+        ticket:
+            result.ticket,
 
+        show:
+            selectedShow,
 
-        document.getElementById(
-            "booking-id"
-        ).textContent =
-            result.ticket.id;
+        delivery:
+            result.delivery || {
 
+                email: {
+                    sent: false
+                },
 
-        renderTicketQRResults(
-            result.ticket
-        );
+                whatsapp: {
+                    sent: false
+                }
 
+            }
 
-        message.textContent =
-            "";
+    })
+);
+
+        /* =================================
+           SUCCESS PAGE
+        ================================= */
+
+        window.location.href =
+            "/pages/admin/tickets/ticketsuccess.html";
 
     }
 
@@ -953,7 +963,6 @@ async function handlePaymentSuccess(
     }
 
 }
-
 
 /* =================================
    RENDER QR RESULTS
