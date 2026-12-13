@@ -1913,3 +1913,673 @@ body.ticket-modal-open {
 
     cursor: pointer;
 }
+
+/* =================================
+   TICKET SUCCESS PAGE
+================================= */
+
+.ticket-success-page {
+    position: relative;
+    z-index: 2;
+
+    width: min(820px, calc(100% - 40px));
+
+    margin: 0 auto;
+
+    padding: 70px 0 90px;
+
+    box-sizing: border-box;
+}
+
+
+/* =================================
+   SUCCESS HEADER
+================================= */
+
+.ticket-success-header {
+    width: 100%;
+
+    margin-bottom: 35px;
+
+    text-align: center;
+}
+
+.ticket-success-header h1 {
+    margin: 22px 0 8px;
+
+    color: #ffffff;
+
+    font-size: 36px;
+    font-weight: 800;
+
+    letter-spacing: 1px;
+}
+
+.ticket-success-header p {
+    margin: 0;
+
+    color: rgba(255, 255, 255, 0.65);
+
+    font-size: 14px;
+}
+
+
+/* =================================
+   PAID ANIMATION
+================================= */
+
+.ticket-paid-animation {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+}
+
+.ticket-paid-ring {
+    position: relative;
+
+    width: 125px;
+    height: 125px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    border: 3px solid #55ff9a;
+    border-radius: 50%;
+
+    background:
+        rgba(35, 200, 110, 0.12);
+
+    box-shadow:
+        0 0 20px rgba(85, 255, 154, 0.45),
+        0 0 45px rgba(85, 255, 154, 0.25),
+        inset 0 0 25px rgba(85, 255, 154, 0.12);
+
+    animation:
+        ticketPaidAppear 0.7s ease-out,
+        ticketPaidGlow 2s ease-in-out infinite;
+}
+
+.ticket-paid-ring::before {
+    content: "";
+
+    position: absolute;
+
+    inset: -12px;
+
+    border:
+        1px solid
+        rgba(85, 255, 154, 0.3);
+
+    border-radius: 50%;
+
+    animation:
+        ticketPaidPulse 2s ease-out infinite;
+}
+
+.ticket-paid-text {
+    color: #7dffb2;
+
+    font-size: 27px;
+    font-weight: 900;
+
+    letter-spacing: 2px;
+}
+
+@keyframes ticketPaidAppear {
+
+    0% {
+        opacity: 0;
+        transform: scale(0.5);
+    }
+
+    70% {
+        transform: scale(1.08);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+}
+
+@keyframes ticketPaidGlow {
+
+    0%,
+    100% {
+        box-shadow:
+            0 0 20px rgba(85, 255, 154, 0.4),
+            0 0 45px rgba(85, 255, 154, 0.2);
+    }
+
+    50% {
+        box-shadow:
+            0 0 30px rgba(85, 255, 154, 0.7),
+            0 0 70px rgba(85, 255, 154, 0.35);
+    }
+
+}
+
+@keyframes ticketPaidPulse {
+
+    0% {
+        opacity: 0.7;
+        transform: scale(0.9);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.3);
+    }
+
+}
+
+
+/* =================================
+   CUSTOMER TICKET
+================================= */
+
+.customer-ticket {
+    width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 28px;
+
+    background:
+        rgba(15, 15, 20, 0.72);
+
+    border:
+        1px solid
+        rgba(255, 255, 255, 0.14);
+
+    border-radius: 22px;
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    box-shadow:
+        0 25px 70px rgba(0, 0, 0, 0.32);
+}
+
+
+/* =================================
+   SUCCESS SHOW
+================================= */
+
+.customer-ticket-show {
+    display: grid;
+
+    grid-template-columns:
+        180px minmax(0, 1fr);
+
+    gap: 25px;
+
+    align-items: center;
+
+    padding-bottom: 25px;
+
+    border-bottom:
+        1px solid
+        rgba(255, 255, 255, 0.1);
+}
+
+.customer-ticket-show img {
+    width: 180px;
+
+    aspect-ratio: 4 / 5;
+
+    display: block;
+
+    object-fit: cover;
+
+    border-radius: 14px;
+}
+
+.customer-ticket-show-info h2 {
+    margin: 0 0 15px;
+
+    color: #ffffff;
+
+    font-size: 27px;
+}
+
+.customer-ticket-show-info p {
+    margin: 7px 0;
+
+    color:
+        rgba(255, 255, 255, 0.65);
+
+    font-size: 14px;
+}
+
+
+/* =================================
+   BOOKING DETAILS
+================================= */
+
+.customer-ticket-details {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0, 1fr));
+
+    gap: 14px;
+
+    padding: 25px 0;
+}
+
+.customer-ticket-details > div {
+    padding: 16px;
+
+    background:
+        rgba(255, 255, 255, 0.05);
+
+    border:
+        1px solid
+        rgba(255, 255, 255, 0.09);
+
+    border-radius: 12px;
+}
+
+.customer-ticket-details span {
+    display: block;
+
+    margin-bottom: 7px;
+
+    color:
+        rgba(255, 255, 255, 0.48);
+
+    font-size: 11px;
+}
+
+.customer-ticket-details strong {
+    display: block;
+
+    color: #ffffff;
+
+    font-size: 14px;
+
+    overflow-wrap: anywhere;
+}
+
+
+/* =================================
+   EXTRA INFORMATION
+================================= */
+
+.customer-ticket-extra-info {
+    margin-top: 5px;
+
+    padding: 20px;
+
+    background:
+        rgba(255, 190, 50, 0.07);
+
+    border:
+        1px solid
+        rgba(255, 190, 50, 0.17);
+
+    border-radius: 14px;
+}
+
+.customer-ticket-extra-info h3 {
+    margin: 0 0 10px;
+
+    color: #ffd978;
+
+    font-size: 14px;
+}
+
+.customer-ticket-extra-info p {
+    margin: 0;
+
+    white-space: pre-line;
+
+    color:
+        rgba(255, 255, 255, 0.68);
+
+    font-size: 13px;
+
+    line-height: 1.6;
+}
+
+
+/* =================================
+   QR SECTION
+================================= */
+
+.customer-ticket-qr-section {
+    padding-top: 28px;
+}
+
+.customer-ticket-qr-section > h3 {
+    margin: 0;
+
+    text-align: center;
+
+    color: #ffffff;
+
+    font-size: 18px;
+}
+
+.customer-qr-ticket {
+    padding: 22px;
+
+    background:
+        rgba(255, 255, 255, 0.055);
+
+    border:
+        1px solid
+        rgba(255, 255, 255, 0.11);
+
+    border-radius: 15px;
+
+    text-align: center;
+}
+
+.customer-qr-ticket-header {
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 15px;
+}
+
+.customer-qr-ticket-header strong {
+    color: #ffffff;
+
+    font-size: 13px;
+}
+
+.customer-qr-ticket-header span {
+    color:
+        rgba(255, 255, 255, 0.55);
+
+    font-size: 12px;
+}
+
+.customer-qr-ticket img {
+    width: min(230px, 100%);
+
+    height: auto;
+
+    display: block;
+
+    margin: 18px auto;
+
+    padding: 9px;
+
+    box-sizing: border-box;
+
+    background: #ffffff;
+
+    border-radius: 11px;
+}
+
+.customer-qr-ticket p {
+    margin: 8px 0 0;
+
+    color:
+        rgba(255, 255, 255, 0.55);
+
+    font-size: 12px;
+}
+
+
+/* =================================
+   SUCCESS ACTIONS
+================================= */
+
+.ticket-success-actions {
+    width: 100%;
+
+    margin-top: 35px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 18px;
+}
+
+.ticket-success-action-btn {
+    width: 260px;
+    min-height: 76px;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: flex-start;
+
+    gap: 15px;
+
+    padding: 14px 20px;
+
+    background:
+        rgba(255, 255, 255, 0.08);
+
+    border:
+        1px solid
+        rgba(125, 255, 178, 0.48);
+
+    border-radius: 15px;
+
+    color: #ffffff;
+
+    font-family: inherit;
+
+    cursor: pointer;
+
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+
+    box-shadow:
+        0 0 18px rgba(85, 255, 154, 0.12),
+        inset 0 0 18px rgba(255, 255, 255, 0.025);
+
+    transition:
+        transform 0.2s ease,
+        background 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.ticket-success-action-btn:hover {
+    transform: translateY(-3px);
+
+    background:
+        rgba(125, 255, 178, 0.12);
+
+    border-color:
+        rgba(125, 255, 178, 0.85);
+
+    box-shadow:
+        0 0 25px rgba(85, 255, 154, 0.28),
+        0 10px 35px rgba(0, 0, 0, 0.25);
+}
+
+.ticket-action-icon {
+    width: 42px;
+    height: 42px;
+
+    flex-shrink: 0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    background:
+        rgba(125, 255, 178, 0.12);
+
+    border:
+        1px solid
+        rgba(125, 255, 178, 0.32);
+
+    border-radius: 50%;
+
+    color: #7dffb2;
+
+    font-size: 23px;
+    font-weight: 700;
+}
+
+.ticket-action-content {
+    display: flex;
+
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    gap: 4px;
+
+    text-align: left;
+}
+
+.ticket-action-content strong {
+    color: #ffffff;
+
+    font-size: 13px;
+    font-weight: 800;
+
+    letter-spacing: 0.4px;
+}
+
+.ticket-action-content small {
+    color:
+        rgba(255, 255, 255, 0.48);
+
+    font-size: 11px;
+}
+
+
+/* =================================
+   DELIVERY STATUS
+================================= */
+
+.ticket-delivery-status {
+    margin-top: 25px;
+
+    text-align: center;
+}
+
+.ticket-delivery-status p {
+    margin: 6px 0;
+
+    color:
+        rgba(255, 255, 255, 0.55);
+
+    font-size: 12px;
+}
+
+#ticket-success-message {
+    text-align: center;
+
+    color: #ff9393;
+
+    font-size: 12px;
+}
+
+
+/* =================================
+   PRINT
+================================= */
+
+@media print {
+
+    #bg-video,
+    .ticket-success-actions,
+    .ticket-delivery-status,
+    #ticket-success-message {
+        display: none !important;
+    }
+
+    body {
+        background: #ffffff !important;
+    }
+
+    .ticket-success-page {
+        width: 100%;
+
+        padding: 0;
+    }
+
+    .ticket-success-header {
+        color: #000000;
+    }
+
+    .customer-ticket {
+        background: #ffffff;
+
+        color: #000000;
+
+        border: 0;
+
+        box-shadow: none;
+    }
+
+}
+
+
+/* =================================
+   SUCCESS MOBILE
+================================= */
+
+@media (max-width: 650px) {
+
+    .ticket-success-page {
+        width:
+            min(100% - 28px, 820px);
+
+        padding:
+            45px 0 70px;
+    }
+
+    .ticket-paid-ring {
+        width: 105px;
+        height: 105px;
+    }
+
+    .ticket-paid-text {
+        font-size: 23px;
+    }
+
+    .ticket-success-header h1 {
+        font-size: 27px;
+    }
+
+    .customer-ticket {
+        padding: 18px;
+    }
+
+    .customer-ticket-show {
+        grid-template-columns: 1fr;
+
+        text-align: center;
+    }
+
+    .customer-ticket-show img {
+        width: min(220px, 100%);
+
+        margin: 0 auto;
+    }
+
+    .customer-ticket-details {
+        grid-template-columns: 1fr;
+    }
+
+    .ticket-success-actions {
+        flex-direction: column;
+    }
+
+    .ticket-success-action-btn {
+        width: min(320px, 100%);
+    }
+
+}

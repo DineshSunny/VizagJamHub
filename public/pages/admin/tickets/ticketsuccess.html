@@ -67,9 +67,21 @@
 
         <section class="ticket-success-header">
 
-            <div class="ticket-success-icon">
-                ✓
+
+            <!-- PAID ANIMATION -->
+
+            <div class="ticket-paid-animation">
+
+                <div class="ticket-paid-ring">
+
+                    <span class="ticket-paid-text">
+                        PAID
+                    </span>
+
+                </div>
+
             </div>
+
 
             <h1>
                 PAYMENT SUCCESSFUL
@@ -175,22 +187,24 @@
 
 
             </div>
-            
+
+
             <!-- EXTRA INFORMATION -->
 
-<section
-    id="success-extra-info"
-    class="customer-ticket-extra-info"
-    hidden
->
+            <section
+                id="success-extra-info"
+                class="customer-ticket-extra-info"
+                hidden
+            >
 
-    <h3>
-        IMPORTANT INFORMATION
-    </h3>
+                <h3>
+                    IMPORTANT INFORMATION
+                </h3>
 
-    <p id="success-extra-info-text"></p>
+                <p id="success-extra-info-text"></p>
 
-</section>
+            </section>
+
 
             <!-- QR TICKETS -->
 
@@ -216,22 +230,56 @@
 
         <section class="ticket-success-actions">
 
+
             <button
                 type="button"
                 id="download-ticket-button"
-                class="glow-button"
+                class="ticket-success-action-btn"
             >
-                DOWNLOAD TICKET
+
+                <span class="ticket-action-icon">
+                    ↓
+                </span>
+
+                <span class="ticket-action-content">
+
+                    <strong>
+                        DOWNLOAD TICKET
+                    </strong>
+
+                    <small>
+                        Save your ticket as PDF
+                    </small>
+
+                </span>
+
             </button>
 
 
             <button
                 type="button"
                 id="print-ticket-button"
-                class="glow-button"
+                class="ticket-success-action-btn"
             >
-                PRINT TICKET
+
+                <span class="ticket-action-icon">
+                    ⎙
+                </span>
+
+                <span class="ticket-action-content">
+
+                    <strong>
+                        PRINT TICKET
+                    </strong>
+
+                    <small>
+                        Print your ticket
+                    </small>
+
+                </span>
+
             </button>
+
 
         </section>
 
