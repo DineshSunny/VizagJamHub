@@ -1,13 +1,10 @@
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
+const crypto = require("crypto");
+const QRCode = require("qrcode");
 
 const router = express.Router();
-
-
-/* =================================
-   TICKETS FILE
-================================= */
 
 const ticketsFile = path.join(
   __dirname,
@@ -16,7 +13,7 @@ const ticketsFile = path.join(
 
 
 /* =================================
-   HELPER FUNCTIONS
+   JSON HELPERS
 ================================= */
 
 function readJSON(file) {
@@ -27,26 +24,19 @@ function readJSON(file) {
       return [];
     }
 
-    const content =
+    const data =
       fs.readFileSync(
         file,
-        "utf-8"
-      ).trim();
+        "utf8"
+      );
 
-    if (!content) {
+    if (!data.trim()) {
       return [];
     }
 
-    const data =
-      JSON.parse(content);
+    return JSON.parse(data);
 
-    return Array.isArray(data)
-      ? data
-      : [];
-
-  }
-
-  catch (error) {
+  } catch (error) {
 
     console.error(
       "Ticket database read error:",
@@ -60,7 +50,10 @@ function readJSON(file) {
 }
 
 
-function writeJSON(file, data) {
+function writeJSON(
+  file,
+  data
+) {
 
   fs.writeFileSync(
     file,
@@ -68,25 +61,28 @@ function writeJSON(file, data) {
       data,
       null,
       2
-    )
+    ),
+    "utf8"
   );
 
 }
 
 
 /* =================================
-   GENERATE ID
+   GENERATE BOOKING ID
 ================================= */
 
 function generateTicketId() {
 
   return (
     "VJH-" +
-    Date.now().toString(36).toUpperCase() +
-    "-" +
-    Math.random()
+    Date.now()
       .toString(36)
-      .substring(2, 7)
+      .toUpperCase() +
+    "-" +
+    crypto
+      .randomBytes(4)
+      .toString("hex")
       .toUpperCase()
   );
 
@@ -94,398 +90,217 @@ function generateTicketId() {
 
 
 /* =================================
-   GET TICKETS
+   GENERATE ADMISSION TICKET ID
 ================================= */
 
-router.get(
-  "/api/tickets",
-  (req, res) => {
+function generateAdmissionTicketId() {
 
-    try {
+  return (
+    "VJH-TKT-" +
+    Date.now()
+      .toString(36)
+      .toUpperCase() +
+    "-" +
+    crypto
+      .randomBytes(4)
+      .toString("hex")
+      .toUpperCase()
+  );
 
-      const tickets =
-        readJSON(ticketsFile);
-
-      const showId =
-        req.query.showId;
-
-
-      if (!showId) {
-
-        return res.json(
-          tickets
-        );
-
-      }
-
-
-      const showTickets =
-        tickets.filter(
-          ticket =>
-            String(ticket.showId) ===
-            String(showId)
-        );
-
-
-      res.json(
-        showTickets
-      );
-
-    }
-
-    catch (error) {
-
-      console.error(
-        "Get tickets error:",
-        error
-      );
-
-
-      res.status(500).json({
-
-        success: false,
-
-        message:
-          "Unable to load tickets."
-
-      });
-
-    }
-
-  }
-);
+}
 
 
 /* =================================
-   CREATE TICKET BOOKING
+   GENERATE QR TOKEN
 ================================= */
 
-router.post(
-  "/api/tickets",
-  (req, res) => {
+function generateQRToken() {
 
-    try {
+  return crypto
+    .randomBytes(32)
+    .toString("hex")
+    .toUpperCase();
 
-      const tickets =
-        readJSON(ticketsFile);
-
-
-      const booking = {
-
-        id:
-          generateTicketId(),
-
-        showId:
-          req.body.showId,
-
-        name:
-          req.body.name || "",
-
-        email:
-          req.body.email || "",
-
-        phone:
-          req.body.phone || "",
-
-        quantity:
-          Number(
-            req.body.quantity
-          ) || 1,
-
-        amount:
-          Number(
-            req.body.amount
-          ) || 0,
-
-        paymentStatus:
-          req.body.paymentStatus ||
-          "Pending",
-
-        ticketStatus:
-          req.body.ticketStatus ||
-          "Valid",
-
-        createdAt:
-          new Date().toISOString(),
-
-        updatedAt:
-          new Date().toISOString()
-
-      };
-
-
-      tickets.push(
-        booking
-      );
-
-
-      writeJSON(
-        ticketsFile,
-        tickets
-      );
-
-
-      res.status(201).json({
-
-        success: true,
-
-        ticket:
-          booking
-
-      });
-
-    }
-
-    catch (error) {
-
-      console.error(
-        "Ticket booking error:",
-        error
-      );
-
-
-      res.status(500).json({
-
-        success: false,
-
-        message:
-          "Unable to save ticket booking."
-
-      });
-
-    }
-
-  }
-);
+}
 
 
 /* =================================
-   UPDATE CUSTOMER / TICKET
-
-   PAYMENT INFORMATION IS NOT
-   EDITABLE THROUGH THIS ROUTE.
+   CREATE ADMISSION TICKETS
 ================================= */
 
-router.put(
-  "/api/tickets/:id",
-  (req, res) => {
+function createAdmissionTickets(
+  customer,
+  bookingId,
+  now
+) {
 
-    try {
-
-      const tickets =
-        readJSON(ticketsFile);
-
-
-      const index =
-        tickets.findIndex(
-          ticket =>
-            String(ticket.id) ===
-            String(req.params.id)
-        );
+  const quantity =
+    Math.max(
+      Number(
+        customer.quantity
+      ) || 1,
+      1
+    );
 
 
-      if (index === -1) {
-
-        return res
-          .status(404)
-          .json({
-
-            success: false,
-
-            message:
-              "Ticket not found."
-
-          });
-
-      }
+  const qrMode =
+    quantity === 1
+      ? "single"
+      : customer.qrMode ===
+        "single"
+        ? "single"
+        : "separate";
 
 
-      const currentTicket =
-        tickets[index];
+  const admissions = [];
 
 
-      const allowedFields = [
+  /* =================================
+     ONE QR
+  ================================= */
 
-        "name",
-        "email",
-        "phone",
-        "ticketStatus"
+  if (
+    qrMode === "single"
+  ) {
 
-      ];
+    admissions.push({
 
+      ticketId:
+        generateAdmissionTicketId(),
 
-      allowedFields.forEach(
-        field => {
+      bookingId,
 
-          if (
-            req.body[field] !==
-            undefined
-          ) {
+      holderName:
+        customer.name || "",
 
-            currentTicket[field] =
-              req.body[field];
+      phone:
+        customer.phone || "",
 
-          }
+      admits:
+        quantity,
 
-        }
-      );
+      qrToken:
+        generateQRToken(),
 
+      ticketStatus:
+        "Valid",
 
-      currentTicket.updatedAt =
-        new Date().toISOString();
+      usedAt:
+        null,
 
+      createdAt:
+        now,
 
-      tickets[index] =
-        currentTicket;
+      updatedAt:
+        now
 
-
-      writeJSON(
-        ticketsFile,
-        tickets
-      );
-
-
-      res.json({
-
-        success: true,
-
-        ticket:
-          currentTicket
-
-      });
-
-    }
-
-    catch (error) {
-
-      console.error(
-        "Update ticket error:",
-        error
-      );
+    });
 
 
-      res.status(500).json({
-
-        success: false,
-
-        message:
-          "Unable to update ticket."
-
-      });
-
-    }
+    return {
+      qrMode,
+      admissions
+    };
 
   }
-);
 
 
-/* =================================
-   LEGACY TICKET BOOKING ROUTE
-================================= */
+  /* =================================
+     SEPARATE QR
+  ================================= */
 
-router.post(
-  "/tickets",
-  (req, res) => {
-
-    try {
-
-      const tickets =
-        readJSON(ticketsFile);
+  const guestWhatsApp =
+    Array.isArray(
+      customer.guestWhatsApp
+    )
+      ? customer.guestWhatsApp
+      : [];
 
 
-      const booking = {
+  admissions.push({
 
-        id:
-          generateTicketId(),
+    ticketId:
+      generateAdmissionTicketId(),
 
-        showId:
-          req.body.showId ||
-          req.body.event ||
-          "",
+    bookingId,
 
-        name:
-          req.body.name ||
-          "",
+    holderName:
+      customer.name || "",
 
-        email:
-          req.body.email ||
-          "",
+    phone:
+      customer.phone || "",
 
-        phone:
-          req.body.phone ||
-          "",
+    admits:
+      1,
 
-        quantity:
-          Number(
-            req.body.quantity ||
-            req.body.tickets
-          ) || 1,
+    qrToken:
+      generateQRToken(),
 
-        amount:
-          Number(
-            req.body.amount
-          ) || 0,
+    ticketStatus:
+      "Valid",
 
-        paymentStatus:
-          req.body.paymentStatus ||
-          "Pending",
+    usedAt:
+      null,
 
-        ticketStatus:
-          req.body.ticketStatus ||
-          "Valid",
+    createdAt:
+      now,
 
-        createdAt:
-          new Date().toISOString(),
+    updatedAt:
+      now
 
-        updatedAt:
-          new Date().toISOString()
-
-      };
+  });
 
 
-      tickets.push(
-        booking
-      );
+  for (
+    let index = 1;
+    index < quantity;
+    index++
+  ) {
 
+    admissions.push({
 
-      writeJSON(
-        ticketsFile,
-        tickets
-      );
+      ticketId:
+        generateAdmissionTicketId(),
 
+      bookingId,
 
-      res.status(201).json({
+      holderName:
+        `Guest ${index + 1}`,
 
-        success: true,
+      phone:
+        guestWhatsApp[
+          index - 1
+        ] || "",
 
-        ticket:
-          booking
+      admits:
+        1,
 
-      });
+      qrToken:
+        generateQRToken(),
 
-    }
+      ticketStatus:
+        "Valid",
 
-    catch (error) {
+      usedAt:
+        null,
 
-      console.error(
-        "Ticket booking error:",
-        error
-      );
+      createdAt:
+        now,
 
+      updatedAt:
+        now
 
-      res.status(500).json({
-
-        success: false,
-
-        message:
-          "Unable to save ticket booking."
-
-      });
-
-    }
+    });
 
   }
-);
+
+
+  return {
+    qrMode,
+    admissions
+  };
+
+}
 
 
 /* =================================
@@ -496,22 +311,42 @@ function findTicketByPaymentId(
   paymentId
 ) {
 
-  if (!paymentId) {
-    return null;
-  }
+  const tickets =
+    readJSON(ticketsFile);
 
+  return tickets.find(
+    (ticket) =>
+      String(
+        ticket.paymentId || ""
+      ) ===
+      String(
+        paymentId || ""
+      )
+  ) || null;
+
+}
+
+
+/* =================================
+   FIND TICKET BY ID
+================================= */
+
+function findTicketById(
+  ticketId
+) {
 
   const tickets =
     readJSON(ticketsFile);
 
-
-  return (
-    tickets.find(
-      ticket =>
-        String(ticket.paymentId) ===
-        String(paymentId)
-    ) || null
-  );
+  return tickets.find(
+    (ticket) =>
+      String(
+        ticket.id || ""
+      ) ===
+      String(
+        ticketId || ""
+      )
+  ) || null;
 
 }
 
@@ -520,7 +355,7 @@ function findTicketByPaymentId(
    CREATE VERIFIED TICKET BOOKING
 ================================= */
 
-function createVerifiedTicketBooking(
+async function createVerifiedTicketBooking(
   customer,
   payment
 ) {
@@ -533,10 +368,38 @@ function createVerifiedTicketBooking(
     new Date().toISOString();
 
 
+  const bookingId =
+    generateTicketId();
+
+
+  const admissionData =
+    createAdmissionTickets(
+      customer,
+      bookingId,
+      now
+    );
+
+  for (
+  const admission of admissionData.admissions
+) {
+
+  admission.qrImage =
+    await QRCode.toDataURL(
+      admission.qrToken,
+      {
+        errorCorrectionLevel: "H",
+        margin: 2,
+        width: 320
+      }
+    );
+
+}
+
+
   const booking = {
 
     id:
-      generateTicketId(),
+      bookingId,
 
     showId:
       customer.showId,
@@ -560,6 +423,29 @@ function createVerifiedTicketBooking(
         payment.amount
       ) || 0,
 
+
+    /* =================================
+       QR TICKETS
+    ================================= */
+
+    qrMode:
+      admissionData.qrMode,
+
+    guestWhatsApp:
+      Array.isArray(
+        customer.guestWhatsApp
+      )
+        ? customer.guestWhatsApp
+        : [],
+
+    tickets:
+      admissionData.admissions,
+
+
+    /* =================================
+       PAYMENT
+    ================================= */
+
     paymentProvider:
       "razorpay",
 
@@ -579,8 +465,37 @@ function createVerifiedTicketBooking(
       payment.verifiedAt ||
       now,
 
+
+    /* =================================
+       BOOKING STATUS
+    ================================= */
+
     ticketStatus:
       "Valid",
+
+    usedAt:
+      null,
+
+
+    /* =================================
+       REFUNDS
+    ================================= */
+
+    refundedAmount:
+      0,
+
+    remainingAmount:
+      Number(
+        payment.amount
+      ) || 0,
+
+    refunds:
+      [],
+
+
+    /* =================================
+       TIMESTAMPS
+    ================================= */
 
     createdAt:
       now,
@@ -608,7 +523,835 @@ function createVerifiedTicketBooking(
 
 
 /* =================================
-   EXPORT
+   UPDATE TICKET REFUND
+================================= */
+
+function updateTicketRefund(
+  ticketId,
+  refund
+) {
+
+  const tickets =
+    readJSON(ticketsFile);
+
+
+  const ticket =
+    tickets.find(
+      (item) =>
+        String(
+          item.id
+        ) ===
+        String(
+          ticketId
+        )
+    );
+
+
+  if (!ticket) {
+    return null;
+  }
+
+
+  const refundAmount =
+    Number(
+      refund.amount
+    ) || 0;
+
+
+  const currentRefunded =
+    Number(
+      ticket.refundedAmount
+    ) || 0;
+
+
+  const originalAmount =
+    Number(
+      ticket.amount
+    ) || 0;
+
+
+  const newRefundedAmount =
+    currentRefunded +
+    refundAmount;
+
+
+  const remainingAmount =
+    Math.max(
+      originalAmount -
+      newRefundedAmount,
+      0
+    );
+
+
+  ticket.refundedAmount =
+    newRefundedAmount;
+
+  ticket.remainingAmount =
+    remainingAmount;
+
+
+  if (
+    !Array.isArray(
+      ticket.refunds
+    )
+  ) {
+    ticket.refunds = [];
+  }
+
+
+  ticket.refunds.push({
+
+    refundId:
+      refund.refundId || "",
+
+    amount:
+      refundAmount,
+
+    status:
+      refund.status || "",
+
+    reason:
+      refund.reason || "",
+
+    refundType:
+      refund.refundType || "",
+
+    adminName:
+      refund.adminName || "",
+
+    createdAt:
+      refund.createdAt ||
+      new Date().toISOString()
+
+  });
+
+
+  const refundStatus =
+    String(
+      refund.status || ""
+    ).toLowerCase();
+
+
+  if (
+    refundStatus ===
+    "processed"
+  ) {
+
+    if (
+      remainingAmount <= 0
+    ) {
+
+      ticket.paymentStatus =
+        "Refunded";
+
+      ticket.ticketStatus =
+        "Refunded";
+
+    } else {
+
+      ticket.paymentStatus =
+        "Partially Refunded";
+
+    }
+
+  } else if (
+    refundStatus ===
+    "pending"
+  ) {
+
+    ticket.paymentStatus =
+      "Refund Pending";
+
+  }
+
+
+  ticket.updatedAt =
+    new Date().toISOString();
+
+
+  writeJSON(
+    ticketsFile,
+    tickets
+  );
+
+
+  return ticket;
+
+}
+
+
+/* =================================
+   FIND ADMISSION BY QR TOKEN
+================================= */
+
+function findAdmissionByQRToken(
+  qrToken
+) {
+
+  const tickets =
+    readJSON(ticketsFile);
+
+
+  for (
+    const booking of tickets
+  ) {
+
+    if (
+      !Array.isArray(
+        booking.tickets
+      )
+    ) {
+      continue;
+    }
+
+
+    const admission =
+      booking.tickets.find(
+        (ticket) =>
+          String(
+            ticket.qrToken || ""
+          ) ===
+          String(
+            qrToken || ""
+          )
+      );
+
+
+    if (admission) {
+
+      return {
+        tickets,
+        booking,
+        admission
+      };
+
+    }
+
+  }
+
+
+  return null;
+
+}
+
+
+/* =================================
+   GET ALL TICKETS
+================================= */
+
+router.get(
+  "/",
+  (
+    req,
+    res
+  ) => {
+
+    try {
+
+      const tickets =
+        readJSON(ticketsFile);
+
+      return res.json(
+        tickets
+      );
+
+    } catch (error) {
+
+      console.error(
+        "Get tickets error:",
+        error
+      );
+
+      return res
+        .status(500)
+        .json({
+          success: false,
+          message:
+            "Unable to load tickets."
+        });
+
+    }
+
+  }
+);
+
+
+/* =================================
+   CREATE TICKET
+================================= */
+
+router.post(
+  "/",
+  (
+    req,
+    res
+  ) => {
+
+    try {
+
+      const tickets =
+        readJSON(ticketsFile);
+
+      const now =
+        new Date().toISOString();
+
+
+      const ticket = {
+
+        id:
+          req.body.id ||
+          generateTicketId(),
+
+        ...req.body,
+
+        createdAt:
+          req.body.createdAt ||
+          now,
+
+        updatedAt:
+          now
+
+      };
+
+
+      tickets.push(
+        ticket
+      );
+
+
+      writeJSON(
+        ticketsFile,
+        tickets
+      );
+
+
+      return res.json({
+        success: true,
+        ticket
+      });
+
+    } catch (error) {
+
+      console.error(
+        "Create ticket error:",
+        error
+      );
+
+      return res
+        .status(500)
+        .json({
+          success: false,
+          message:
+            "Unable to create ticket."
+        });
+
+    }
+
+  }
+);
+
+
+/* =================================
+   UPDATE TICKET
+================================= */
+
+router.put(
+  "/:id",
+  (
+    req,
+    res
+  ) => {
+
+    try {
+
+      const tickets =
+        readJSON(ticketsFile);
+
+
+      const index =
+        tickets.findIndex(
+          (ticket) =>
+            String(
+              ticket.id
+            ) ===
+            String(
+              req.params.id
+            )
+        );
+
+
+      if (
+        index === -1
+      ) {
+
+        return res
+          .status(404)
+          .json({
+            success: false,
+            message:
+              "Ticket not found."
+          });
+
+      }
+
+
+      tickets[index] = {
+
+        ...tickets[index],
+
+        ...req.body,
+
+        id:
+          tickets[index].id,
+
+        updatedAt:
+          new Date().toISOString()
+
+      };
+
+
+      writeJSON(
+        ticketsFile,
+        tickets
+      );
+
+
+      return res.json({
+        success: true,
+        ticket:
+          tickets[index]
+      });
+
+    } catch (error) {
+
+      console.error(
+        "Update ticket error:",
+        error
+      );
+
+      return res
+        .status(500)
+        .json({
+          success: false,
+          message:
+            "Unable to update ticket."
+        });
+
+    }
+
+  }
+);
+
+
+/* =================================
+   SCAN TICKET
+================================= */
+
+router.post(
+  "/scan",
+  (
+    req,
+    res
+  ) => {
+
+    try {
+
+      const {
+        showId,
+        qrToken
+      } =
+        req.body || {};
+
+
+      if (
+        !showId ||
+        !qrToken
+      ) {
+
+        return res
+          .status(400)
+          .json({
+
+            success: false,
+
+            status:
+              "INVALID",
+
+            message:
+              "Show and QR ticket are required."
+
+          });
+
+      }
+
+
+      const result =
+        findAdmissionByQRToken(
+          qrToken
+        );
+
+
+      if (!result) {
+
+        return res
+          .status(404)
+          .json({
+
+            success: false,
+
+            status:
+              "INVALID",
+
+            message:
+              "Ticket not found."
+
+          });
+
+      }
+
+
+      const {
+        tickets,
+        booking,
+        admission
+      } =
+        result;
+
+
+      /* =================================
+         WRONG SHOW
+      ================================= */
+
+      if (
+        String(
+          booking.showId
+        ) !==
+        String(
+          showId
+        )
+      ) {
+
+        return res
+          .status(409)
+          .json({
+
+            success: false,
+
+            status:
+              "WRONG SHOW",
+
+            bookingId:
+              booking.id,
+
+            ticketId:
+              admission.ticketId,
+
+            customer:
+              admission.holderName ||
+              booking.name ||
+              "",
+
+            admits:
+              admission.admits || 1,
+
+            message:
+              "This ticket belongs to another event."
+
+          });
+
+      }
+
+
+      /* =================================
+         PAYMENT VALIDATION
+      ================================= */
+
+      if (
+        booking.paymentStatus !==
+        "Paid"
+      ) {
+
+        return res
+          .status(403)
+          .json({
+
+            success: false,
+
+            status:
+              "INVALID",
+
+            bookingId:
+              booking.id,
+
+            ticketId:
+              admission.ticketId,
+
+            customer:
+              admission.holderName ||
+              booking.name ||
+              "",
+
+            admits:
+              admission.admits || 1,
+
+            message:
+              "Ticket payment is not valid."
+
+          });
+
+      }
+
+
+      /* =================================
+         BOOKING STATUS
+      ================================= */
+
+      const bookingStatus =
+        String(
+          booking.ticketStatus ||
+          ""
+        ).toLowerCase();
+
+
+      if (
+        bookingStatus ===
+          "cancelled" ||
+        bookingStatus ===
+          "refunded" ||
+        bookingStatus ===
+          "expired"
+      ) {
+
+        return res
+          .status(403)
+          .json({
+
+            success: false,
+
+            status:
+              "INVALID",
+
+            bookingId:
+              booking.id,
+
+            ticketId:
+              admission.ticketId,
+
+            customer:
+              admission.holderName ||
+              booking.name ||
+              "",
+
+            admits:
+              admission.admits || 1,
+
+            message:
+              String(
+                booking.ticketStatus
+              ).toUpperCase()
+
+          });
+
+      }
+
+
+      /* =================================
+         ADMISSION STATUS
+      ================================= */
+
+      const admissionStatus =
+        String(
+          admission.ticketStatus ||
+          ""
+        ).toLowerCase();
+
+
+      if (
+        admissionStatus !==
+        "valid"
+      ) {
+
+        return res
+          .status(403)
+          .json({
+
+            success: false,
+
+            status:
+              "INVALID",
+
+            bookingId:
+              booking.id,
+
+            ticketId:
+              admission.ticketId,
+
+            customer:
+              admission.holderName ||
+              booking.name ||
+              "",
+
+            admits:
+              admission.admits || 1,
+
+            message:
+              String(
+                admission.ticketStatus ||
+                "Ticket invalid"
+              ).toUpperCase()
+
+          });
+
+      }
+
+
+      /* =================================
+         ALREADY USED
+      ================================= */
+
+      if (
+        admission.usedAt
+      ) {
+
+        return res
+          .status(409)
+          .json({
+
+            success: false,
+
+            status:
+              "ALREADY USED",
+
+            bookingId:
+              booking.id,
+
+            ticketId:
+              admission.ticketId,
+
+            customer:
+              admission.holderName ||
+              booking.name ||
+              "",
+
+            admits:
+              admission.admits || 1,
+
+            usedAt:
+              admission.usedAt,
+
+            message:
+              "Ticket has already been used."
+
+          });
+
+      }
+
+
+      /* =================================
+         MARK USED
+      ================================= */
+
+      const now =
+        new Date()
+          .toISOString();
+
+
+      admission.usedAt =
+        now;
+
+      admission.updatedAt =
+        now;
+
+
+      const allAdmissionsUsed =
+        booking.tickets.every(
+          (ticket) =>
+            Boolean(
+              ticket.usedAt
+            )
+        );
+
+
+      if (
+        allAdmissionsUsed
+      ) {
+
+        booking.usedAt =
+          now;
+
+      }
+
+
+      booking.updatedAt =
+        now;
+
+
+      writeJSON(
+        ticketsFile,
+        tickets
+      );
+
+
+      return res.json({
+
+        success: true,
+
+        status:
+          "VALID",
+
+        bookingId:
+          booking.id,
+
+        ticketId:
+          admission.ticketId,
+
+        customer:
+          admission.holderName ||
+          booking.name ||
+          "",
+
+        admits:
+          admission.admits || 1,
+
+        usedAt:
+          now,
+
+        message:
+          "ENTRY APPROVED"
+
+      });
+
+
+    } catch (error) {
+
+      console.error(
+        "Ticket scan error:",
+        error
+      );
+
+
+      return res
+        .status(500)
+        .json({
+
+          success: false,
+
+          status:
+            "ERROR",
+
+          message:
+            "Unable to verify ticket."
+
+        });
+
+    }
+
+  }
+);
+
+
+/* =================================
+   EXPORTS
 ================================= */
 
 module.exports = {
@@ -617,6 +1360,12 @@ module.exports = {
 
   findTicketByPaymentId,
 
-  createVerifiedTicketBooking
+  findTicketById,
+
+  findAdmissionByQRToken,
+
+  createVerifiedTicketBooking,
+
+  updateTicketRefund
 
 };

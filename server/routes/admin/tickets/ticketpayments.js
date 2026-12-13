@@ -6,7 +6,9 @@ const Razorpay = require("razorpay");
 
 const {
   findTicketByPaymentId,
-  createVerifiedTicketBooking
+  findTicketById,
+  createVerifiedTicketBooking,
+  updateTicketRefund
 } = require("./ticket");
 
 
@@ -84,6 +86,39 @@ function readJSON(file) {
     return [];
 
   }
+
+}
+
+
+/* =================================
+   ADMIN VERIFICATION
+================================= */
+
+function verifyAdmin(
+  adminName,
+  adminPassword
+) {
+
+  if (
+    !process.env.VJH_ADMIN_NAME ||
+    !process.env.VJH_ADMIN_PASSWORD
+  ) {
+
+    return false;
+
+  }
+
+
+  return (
+    String(adminName) ===
+      String(
+        process.env.VJH_ADMIN_NAME
+      ) &&
+    String(adminPassword) ===
+      String(
+        process.env.VJH_ADMIN_PASSWORD
+      )
+  );
 
 }
 
@@ -789,7 +824,7 @@ router.post(
 
 
       const ticket =
-        createVerifiedTicketBooking(
+       await createVerifiedTicketBooking(
 
           {
 
@@ -865,6 +900,718 @@ router.post(
 
         message:
           "Unable to verify ticket payment."
+
+      });
+
+    }
+
+  }
+);
+
+
+/* =================================
+   ADMIN VERIFY
+
+   POST /api/ticket-payment/admin-verify
+================================= */
+
+router.post(
+  "/api/ticket-payment/admin-verify",
+  (req, res) => {
+
+    try {
+
+      const {
+        adminName,
+        adminPassword
+      } = req.body;
+
+
+      if (
+        !adminName ||
+        !adminPassword
+      ) {
+
+        return res.status(400).json({
+
+          success: false,
+
+          message:
+            "Admin name and password are required."
+
+        });
+
+      }
+
+
+      if (
+        !process.env.VJH_ADMIN_NAME ||
+        !process.env.VJH_ADMIN_PASSWORD
+      ) {
+
+        console.error(
+          "Refund admin credentials are not configured."
+        );
+
+
+        return res.status(500).json({
+
+          success: false,
+
+          message:
+            "Refund authorization is not configured."
+
+        });
+
+      }
+
+
+      if (
+        !verifyAdmin(
+          adminName,
+          adminPassword
+        )
+      ) {
+
+        return res.status(401).json({
+
+          success: false,
+
+          message:
+            "Invalid admin credentials."
+
+        });
+
+      }
+
+
+      return res.json({
+
+        success: true,
+
+        verified: true
+
+      });
+
+    }
+
+    catch (error) {
+
+      console.error(
+        "Admin verification error:",
+        error
+      );
+
+
+      return res.status(500).json({
+
+        success: false,
+
+        message:
+          "Unable to verify admin credentials."
+
+      });
+
+    }
+
+  }
+);
+
+
+/* =================================
+   REFUND TICKET PAYMENT
+
+   POST /api/ticket-payment/refund
+================================= */
+
+router.post(
+  "/api/ticket-payment/refund",
+  async (req, res) => {
+
+    try {
+
+      const {
+        ticketId,
+        refundType,
+        amount,
+        reason,
+        adminName,
+        adminPassword
+      } = req.body;
+
+
+      /* =================================
+         REVERIFY ADMIN
+      ================================= */
+
+      if (
+        !adminName ||
+        !adminPassword
+      ) {
+
+        return res.status(401).json({
+
+          success: false,
+
+          message:
+            "Admin authorization is required."
+
+        });
+
+      }
+
+
+      if (
+        !process.env.VJH_ADMIN_NAME ||
+        !process.env.VJH_ADMIN_PASSWORD
+      ) {
+
+        console.error(
+          "Refund admin credentials are not configured."
+        );
+
+
+        return res.status(500).json({
+
+          success: false,
+
+          message:
+            "Refund authorization is not configured."
+
+        });
+
+      }
+
+
+      if (
+        !verifyAdmin(
+          adminName,
+          adminPassword
+        )
+      ) {
+
+        return res.status(401).json({
+
+          success: false,
+
+          message:
+            "Admin authorization failed."
+
+        });
+
+      }
+
+
+      /* =================================
+         VALIDATE REQUEST
+      ================================= */
+
+      if (!ticketId) {
+
+        return res.status(400).json({
+
+          success: false,
+
+          message:
+            "Ticket ID is required."
+
+        });
+
+      }
+
+
+      if (
+        ![
+          "full",
+          "partial"
+        ].includes(
+          String(
+            refundType || ""
+          ).toLowerCase()
+        )
+      ) {
+
+        return res.status(400).json({
+
+          success: false,
+
+          message:
+            "Invalid refund type."
+
+        });
+
+      }
+
+
+      /* =================================
+         FIND TICKET
+      ================================= */
+
+      const ticket =
+        findTicketById(
+          ticketId
+        );
+
+
+      if (!ticket) {
+
+        return res.status(404).json({
+
+          success: false,
+
+          message:
+            "Ticket not found."
+
+        });
+
+      }
+
+
+      if (!ticket.paymentId) {
+
+        return res.status(400).json({
+
+          success: false,
+
+          message:
+            "This ticket does not have a Razorpay payment ID."
+
+        });
+
+      }
+
+
+      /* =================================
+         VERIFY PAYMENT WITH RAZORPAY
+      ================================= */
+
+      const razorpayPayment =
+        await razorpay.payments.fetch(
+          ticket.paymentId
+        );
+
+
+      if (!razorpayPayment) {
+
+        return res.status(400).json({
+
+          success: false,
+
+          message:
+            "Unable to verify the Razorpay payment."
+
+        });
+
+      }
+
+
+      if (
+        String(
+          razorpayPayment.status
+        ).toLowerCase() !==
+        "captured"
+      ) {
+
+        return res.status(400).json({
+
+          success: false,
+
+          message:
+            "Only captured Razorpay payments can be refunded."
+
+        });
+
+      }
+
+
+      if (
+        ticket.paymentOrderId &&
+        String(
+          razorpayPayment.order_id
+        ) !==
+        String(
+          ticket.paymentOrderId
+        )
+      ) {
+
+        return res.status(400).json({
+
+          success: false,
+
+          message:
+            "Razorpay payment does not match this booking."
+
+        });
+
+      }
+
+
+      /* =================================
+         REFUNDABLE AMOUNT
+      ================================= */
+
+      const originalAmount =
+        Number(
+          ticket.amount
+        ) || 0;
+
+
+      const refundedAmount =
+        Number(
+          ticket.refundedAmount
+        ) || 0;
+
+
+      const remainingAmount =
+        Math.max(
+          originalAmount -
+          refundedAmount,
+          0
+        );
+
+
+      if (
+        originalAmount <= 0
+      ) {
+
+        return res.status(400).json({
+
+          success: false,
+
+          message:
+            "This booking does not have a valid payment amount."
+
+        });
+
+      }
+
+
+      if (
+        remainingAmount <= 0
+      ) {
+
+        return res.status(400).json({
+
+          success: false,
+
+          message:
+            "This payment has already been fully refunded."
+
+        });
+
+      }
+
+
+      let refundAmount =
+        remainingAmount;
+
+
+      if (
+        String(
+          refundType
+        ).toLowerCase() ===
+        "partial"
+      ) {
+
+        refundAmount =
+          Number(amount);
+
+
+        if (
+          !Number.isFinite(
+            refundAmount
+          ) ||
+          refundAmount <= 0
+        ) {
+
+          return res.status(400).json({
+
+            success: false,
+
+            message:
+              "Enter a valid partial refund amount."
+
+          });
+
+        }
+
+
+        if (
+          refundAmount >=
+          remainingAmount
+        ) {
+
+          return res.status(400).json({
+
+            success: false,
+
+            message:
+              "Partial refund must be less than the remaining amount."
+
+          });
+
+        }
+
+      }
+
+
+      const amountInPaise =
+        Math.round(
+          refundAmount * 100
+        );
+
+
+      if (
+        amountInPaise <= 0
+      ) {
+
+        return res.status(400).json({
+
+          success: false,
+
+          message:
+            "Invalid refund amount."
+
+        });
+
+      }
+
+
+      /* =================================
+         CREATE REAL RAZORPAY REFUND
+      ================================= */
+
+      const refund =
+        await razorpay.payments.refund(
+          ticket.paymentId,
+          {
+
+            amount:
+              amountInPaise,
+
+            notes: {
+
+              ticketId:
+                String(ticket.id),
+
+              bookingId:
+                String(ticket.id),
+
+              reason:
+                String(
+                  reason ||
+                  "Admin refund"
+                ),
+
+              refundType:
+                String(refundType),
+
+              adminName:
+                String(adminName)
+
+            }
+
+          }
+        );
+
+
+      if (
+        !refund ||
+        !refund.id
+      ) {
+
+        return res.status(500).json({
+
+          success: false,
+
+          message:
+            "Razorpay did not return a valid refund."
+
+        });
+
+      }
+
+
+      /* =================================
+         REFUND STATUS
+      ================================= */
+
+      const refundStatus =
+        String(
+          refund.status ||
+          "pending"
+        ).toLowerCase();
+
+
+      if (
+        ![
+          "pending",
+          "processed"
+        ].includes(
+          refundStatus
+        )
+      ) {
+
+        console.error(
+          "Unexpected Razorpay refund status:",
+          refundStatus
+        );
+
+      }
+
+
+      const refundCreatedAt =
+        refund.created_at
+          ? new Date(
+              Number(
+                refund.created_at
+              ) * 1000
+            ).toISOString()
+          : new Date().toISOString();
+
+
+      /* =================================
+         UPDATE LOCAL TICKET
+      ================================= */
+
+      const updatedTicket =
+        updateTicketRefund(
+          ticket.id,
+          {
+
+            refundId:
+              refund.id,
+
+            amount:
+              refundAmount,
+
+            status:
+              refundStatus,
+
+            reason:
+              reason ||
+              "Admin refund",
+
+            adminName:
+              adminName,
+
+            createdAt:
+              refundCreatedAt
+
+          }
+        );
+
+
+      if (!updatedTicket) {
+
+        console.error(
+          "Razorpay refund created but local ticket update failed.",
+          {
+            ticketId:
+              ticket.id,
+
+            refundId:
+              refund.id
+          }
+        );
+
+
+        return res.status(500).json({
+
+          success: false,
+
+          refundCreated: true,
+
+          refund: {
+
+            id:
+              refund.id,
+
+            amount:
+              refundAmount,
+
+            status:
+              refundStatus
+
+          },
+
+          message:
+            "Razorpay accepted the refund, but the local ticket record could not be updated."
+
+        });
+
+      }
+
+
+      /* =================================
+         RETURN REFUND RESULT
+      ================================= */
+
+      return res.json({
+
+        success: true,
+
+        message:
+          refundStatus ===
+          "processed"
+            ? "Refund processed successfully."
+            : "Refund request accepted and is being processed by Razorpay.",
+
+        refund: {
+
+          id:
+            refund.id,
+
+          amount:
+            refundAmount,
+
+          amountInPaise:
+            amountInPaise,
+
+          status:
+            refundStatus,
+
+          reason:
+            reason ||
+            "Admin refund",
+
+          createdAt:
+            refundCreatedAt
+
+        },
+
+        ticket:
+          updatedTicket
+
+      });
+
+    }
+
+    catch (error) {
+
+      console.error(
+        "Ticket refund error:",
+        error
+      );
+
+
+      const razorpayMessage =
+        error?.error?.description ||
+        error?.description ||
+        error?.message;
+
+
+      return res.status(
+        Number(
+          error?.statusCode
+        ) || 500
+      ).json({
+
+        success: false,
+
+        message:
+          razorpayMessage ||
+          "Unable to process ticket refund."
 
       });
 

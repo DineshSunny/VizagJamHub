@@ -845,6 +845,7 @@ async function loadShowTickets(
 
 }
 
+
 /* =================================
    TICKET ANALYTICS
 ================================= */
@@ -1093,6 +1094,9 @@ let currentTicketDatabase = [];
 let currentManagedTicket = null;
 let currentManagedShow = null;
 
+let currentRefundTicket = null;
+let currentRefundAction = null;
+let currentRefundAdmin = null;
 
 function renderTicketDatabase(
     show,
@@ -1402,82 +1406,98 @@ function renderTicketDatabase(
                         <div class="ticket-readonly-grid">
 
                             <div>
+
                                 <span>
                                     Booking ID
                                 </span>
 
                                 <strong id="manage-booking-id">
                                 </strong>
+
                             </div>
 
 
                             <div>
+
                                 <span>
                                     Quantity
                                 </span>
 
                                 <strong id="manage-quantity">
                                 </strong>
+
                             </div>
 
 
                             <div>
+
                                 <span>
                                     Amount
                                 </span>
 
                                 <strong id="manage-amount">
                                 </strong>
+
                             </div>
 
 
                             <div>
+
                                 <span>
                                     Payment Status
                                 </span>
 
                                 <strong id="manage-payment-status">
                                 </strong>
+
                             </div>
 
 
                             <div>
+
                                 <span>
                                     Payment ID
                                 </span>
 
                                 <strong id="manage-payment-id">
                                 </strong>
+
                             </div>
 
 
                             <div>
+
                                 <span>
                                     Razorpay Order ID
                                 </span>
 
                                 <strong id="manage-payment-order-id">
                                 </strong>
+
                             </div>
 
 
                             <div>
+
                                 <span>
                                     Purchased
                                 </span>
 
                                 <strong id="manage-created-at">
                                 </strong>
+
                             </div>
 
 
                             <div>
+
                                 <span>
                                     Payment Verified
                                 </span>
 
                                 <strong id="manage-payment-verified">
                                 </strong>
+
                             </div>
 
                         </div>
@@ -1518,6 +1538,251 @@ function renderTicketDatabase(
             </div>
 
         </div>
+
+
+        <div
+            id="ticket-refund-modal"
+            class="ticket-refund-modal"
+            hidden
+        >
+
+            <div class="ticket-refund-card">
+
+                <button
+                    type="button"
+                    class="ticket-refund-close"
+                    data-close-refund-modal
+                    aria-label="Close"
+                >
+                    &times;
+                </button>
+
+
+                <div id="ticket-refund-auth">
+
+                    <h2>
+                        Refund Authorization
+                    </h2>
+
+                    <p>
+                        Enter your admin credentials to continue.
+                    </p>
+
+
+                    <form id="ticket-refund-auth-form">
+
+                        <label>
+
+                            Admin Name
+
+                            <input
+                                type="text"
+                                id="ticket-refund-admin-name"
+                                autocomplete="username"
+                                required
+                            >
+
+                        </label>
+
+
+                        <label>
+
+                            Password
+
+                            <input
+                                type="password"
+                                id="ticket-refund-admin-password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                        </label>
+
+
+                        <p
+                            id="ticket-refund-auth-message"
+                            class="ticket-refund-message"
+                            aria-live="polite"
+                        ></p>
+
+
+                        <div class="ticket-modal-actions">
+
+                            <button
+                                type="button"
+                                class="ticket-secondary-btn"
+                                data-close-refund-modal
+                            >
+                                Cancel
+                            </button>
+
+
+                            <button
+                                type="submit"
+                                id="ticket-refund-auth-submit"
+                                class="ticket-primary-btn"
+                            >
+                                Continue
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <div
+                    id="ticket-refund-confirmation"
+                    hidden
+                >
+
+                    <h2 id="ticket-refund-title">
+                        Refund
+                    </h2>
+
+                    <p>
+                        Review the refund before confirming.
+                    </p>
+
+
+                    <div class="ticket-refund-summary">
+
+                        <div>
+
+                            <span>
+                                Booking ID
+                            </span>
+
+                            <strong id="ticket-refund-booking-id">
+                                —
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Customer
+                            </span>
+
+                            <strong id="ticket-refund-customer">
+                                —
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Paid
+                            </span>
+
+                            <strong id="ticket-refund-paid">
+                                —
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Already Refunded
+                            </span>
+
+                            <strong id="ticket-refund-already-refunded">
+                                —
+                            </strong>
+
+                        </div>
+
+
+                        <div>
+
+                            <span>
+                                Remaining
+                            </span>
+
+                            <strong id="ticket-refund-remaining">
+                                —
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+
+                    <form id="ticket-refund-confirm-form">
+
+                        <label
+                            id="ticket-refund-amount-field"
+                            hidden
+                        >
+
+                            Refund Amount
+
+                            <input
+                                type="number"
+                                id="ticket-refund-amount"
+                                min="1"
+                                step="0.01"
+                            >
+
+                        </label>
+
+
+                        <label>
+
+                            Reason
+
+                            <textarea
+                                id="ticket-refund-reason"
+                                rows="3"
+                                placeholder="Reason for refund"
+                                required
+                            ></textarea>
+
+                        </label>
+
+
+                        <p
+                            id="ticket-refund-confirm-message"
+                            class="ticket-refund-message"
+                            aria-live="polite"
+                        ></p>
+
+
+                        <div class="ticket-modal-actions">
+
+                            <button
+                                type="button"
+                                class="ticket-secondary-btn"
+                                data-close-refund-modal
+                            >
+                                Cancel
+                            </button>
+
+
+                            <button
+                                type="submit"
+                                id="ticket-refund-confirm-submit"
+                                class="ticket-refund-confirm-btn"
+                            >
+                                Refund
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
     `;
 
 
@@ -1532,6 +1797,8 @@ function renderTicketDatabase(
 
 
     setupTicketManagement();
+
+    setupTicketRefundForms();
 
 }
 
@@ -1662,18 +1929,50 @@ function renderTicketRows(
 
                 <td>
 
-                    <span
-                        class="
-                            ticket-status-badge
-                            ${getTicketStatusClass(
+                    <div class="ticket-status-display">
+
+                        <span
+                            class="
+                                ticket-status-badge
+                                ${getTicketStatusClass(
+                                    ticketStatus
+                                )}
+                            "
+                        >
+                            ${escapeTicketHTML(
                                 ticketStatus
                             )}
-                        "
-                    >
-                        ${escapeTicketHTML(
-                            ticketStatus
-                        )}
-                    </span>
+                        </span>
+
+
+                        <span
+                            class="
+                                ticket-usage-status
+                                ${ticket.usedAt
+                                    ? "ticket-used"
+                                    : "ticket-not-used"}
+                            "
+                        >
+                            ${ticket.usedAt
+                                ? "USED"
+                                : "NOT USED"}
+                        </span>
+
+
+                        ${ticket.usedAt
+                            ? `
+                                <span class="ticket-used-at">
+                                    ${escapeTicketHTML(
+                                        formatTicketDateTime(
+                                            ticket.usedAt
+                                        )
+                                    )}
+                                </span>
+                            `
+                            : ""
+                        }
+
+                    </div>
 
                 </td>
 
@@ -1904,15 +2203,6 @@ function setupTicketManagement() {
 
             if (paymentButton) {
 
-                /*
-                 * Refund UI is intentionally
-                 * separated from Manage.
-                 *
-                 * Razorpay refund processing
-                 * is connected in the next
-                 * payment stage.
-                 */
-
                 const ticket =
                     currentTicketDatabase.find(
                         current =>
@@ -1930,28 +2220,30 @@ function setupTicketManagement() {
                 }
 
 
-                const action =
-                    paymentButton.dataset
-                        .paymentAction;
+                openTicketRefund(
+                    ticket,
+                    paymentButton
+                        .dataset
+                        .paymentAction
+                );
 
 
-                if (
-                    action === "partial"
-                ) {
+                return;
 
-                    alert(
-                        "Partial refund processing will open through the secure payment refund system."
-                    );
+            }
 
-                }
 
-                else {
+            const refundCloseButton =
+                event.target.closest(
+                    "[data-close-refund-modal]"
+                );
 
-                    alert(
-                        "Full refund processing will open through the secure payment refund system."
-                    );
 
-                }
+            if (refundCloseButton) {
+
+                closeTicketRefund();
+
+                return;
 
             }
 
@@ -1962,6 +2254,802 @@ function setupTicketManagement() {
     form.addEventListener(
         "submit",
         saveTicketManagement
+    );
+
+}
+
+
+/* =================================
+   OPEN REFUND
+================================= */
+
+function openTicketRefund(
+    ticket,
+    action
+) {
+
+    const modal =
+        document.getElementById(
+            "ticket-refund-modal"
+        );
+
+
+    if (!modal) {
+        return;
+    }
+
+
+    currentRefundTicket =
+        ticket;
+
+    currentRefundAction =
+        action;
+
+    currentRefundAdmin =
+        null;
+
+
+    const authSection =
+        document.getElementById(
+            "ticket-refund-auth"
+        );
+
+
+    const confirmationSection =
+        document.getElementById(
+            "ticket-refund-confirmation"
+        );
+
+
+    authSection.hidden =
+        false;
+
+    confirmationSection.hidden =
+        true;
+
+
+    document.getElementById(
+        "ticket-refund-admin-name"
+    ).value = "";
+
+
+    document.getElementById(
+        "ticket-refund-admin-password"
+    ).value = "";
+
+
+    document.getElementById(
+        "ticket-refund-auth-message"
+    ).textContent = "";
+
+
+    document.getElementById(
+        "ticket-refund-confirm-message"
+    ).textContent = "";
+
+
+    modal.hidden =
+        false;
+
+
+    document.body.classList.add(
+        "ticket-modal-open"
+    );
+
+
+    setTimeout(
+        function() {
+
+            document.getElementById(
+                "ticket-refund-admin-name"
+            )?.focus();
+
+        },
+        50
+    );
+
+}
+
+
+/* =================================
+   CLOSE REFUND
+================================= */
+
+function closeTicketRefund() {
+
+    const modal =
+        document.getElementById(
+            "ticket-refund-modal"
+        );
+
+
+    if (modal) {
+
+        modal.hidden =
+            true;
+
+    }
+
+
+    document.body.classList.remove(
+        "ticket-modal-open"
+    );
+
+
+    currentRefundTicket =
+        null;
+
+    currentRefundAction =
+        null;
+
+    currentRefundAdmin =
+        null;
+
+}
+
+
+/* =================================
+   VERIFY REFUND ADMIN
+================================= */
+
+async function verifyTicketRefundAdmin(
+    event
+) {
+
+    event.preventDefault();
+
+
+    if (!currentRefundTicket) {
+        return;
+    }
+
+
+    const adminName =
+        document.getElementById(
+            "ticket-refund-admin-name"
+        ).value.trim();
+
+
+    const adminPassword =
+        document.getElementById(
+            "ticket-refund-admin-password"
+        ).value;
+
+
+    const message =
+        document.getElementById(
+            "ticket-refund-auth-message"
+        );
+
+
+    const submitButton =
+        document.getElementById(
+            "ticket-refund-auth-submit"
+        );
+
+
+    message.textContent =
+        "";
+
+
+    if (
+        !adminName ||
+        !adminPassword
+    ) {
+
+        message.textContent =
+            "Enter your admin name and password.";
+
+        return;
+
+    }
+
+
+    try {
+
+        submitButton.disabled =
+            true;
+
+        submitButton.textContent =
+            "Verifying...";
+
+
+        const response =
+            await fetch(
+                "/api/ticket-payment/admin-verify",
+                {
+
+                    method:
+                        "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            adminName,
+                            adminPassword
+
+                        })
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (
+            !response.ok ||
+            !result.success
+        ) {
+
+            throw new Error(
+                result.message ||
+                "Invalid admin credentials."
+            );
+
+        }
+
+
+        currentRefundAdmin = {
+
+            adminName,
+            adminPassword
+
+        };
+
+
+        showTicketRefundConfirmation();
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Refund authorization:",
+            error
+        );
+
+
+        message.textContent =
+            error.message;
+
+    }
+
+    finally {
+
+        submitButton.disabled =
+            false;
+
+        submitButton.textContent =
+            "Continue";
+
+    }
+
+}
+
+/* =================================
+   REFUND CONFIRMATION
+================================= */
+
+function showTicketRefundConfirmation() {
+
+    if (!currentRefundTicket) {
+        return;
+    }
+
+
+    const ticket =
+        currentRefundTicket;
+
+
+    const originalAmount =
+        Number(
+            ticket.amount || 0
+        );
+
+
+    const refundedAmount =
+        Number(
+            ticket.refundedAmount || 0
+        );
+
+
+    const remainingAmount =
+        Math.max(
+            originalAmount -
+            refundedAmount,
+            0
+        );
+
+
+    document.getElementById(
+        "ticket-refund-auth"
+    ).hidden =
+        true;
+
+
+    document.getElementById(
+        "ticket-refund-confirmation"
+    ).hidden =
+        false;
+
+
+    document.getElementById(
+        "ticket-refund-booking-id"
+    ).textContent =
+        ticket.id || "—";
+
+
+    document.getElementById(
+        "ticket-refund-customer"
+    ).textContent =
+        ticket.name || "—";
+
+
+    document.getElementById(
+        "ticket-refund-paid"
+    ).textContent =
+        formatTicketPrice(
+            originalAmount
+        );
+
+
+    document.getElementById(
+        "ticket-refund-already-refunded"
+    ).textContent =
+        formatTicketPrice(
+            refundedAmount
+        );
+
+
+    document.getElementById(
+        "ticket-refund-remaining"
+    ).textContent =
+        formatTicketPrice(
+            remainingAmount
+        );
+
+
+    const title =
+        document.getElementById(
+            "ticket-refund-title"
+        );
+
+
+    const amountField =
+        document.getElementById(
+            "ticket-refund-amount-field"
+        );
+
+
+    const amountInput =
+        document.getElementById(
+            "ticket-refund-amount"
+        );
+
+
+    const confirmButton =
+        document.getElementById(
+            "ticket-refund-confirm-submit"
+        );
+
+
+    document.getElementById(
+        "ticket-refund-reason"
+    ).value = "";
+
+
+    document.getElementById(
+        "ticket-refund-confirm-message"
+    ).textContent = "";
+
+
+    if (
+        currentRefundAction ===
+        "partial"
+    ) {
+
+        title.textContent =
+            "Partial Refund";
+
+
+        amountField.hidden =
+            false;
+
+
+        amountInput.required =
+            true;
+
+
+        amountInput.value =
+            "";
+
+
+        amountInput.max =
+            String(
+                Math.max(
+                    remainingAmount - 0.01,
+                    0
+                )
+            );
+
+
+        confirmButton.textContent =
+            "Refund";
+
+
+        return;
+
+    }
+
+
+    amountField.hidden =
+        true;
+
+
+    amountInput.required =
+        false;
+
+
+    amountInput.value =
+        String(
+            remainingAmount
+        );
+
+
+    if (
+        currentRefundAction ===
+        "remaining"
+    ) {
+
+        title.textContent =
+            "Refund Remaining";
+
+
+        confirmButton.textContent =
+            `Refund ${formatTicketPrice(
+                remainingAmount
+            )}`;
+
+    }
+
+    else {
+
+        title.textContent =
+            "Full Refund";
+
+
+        confirmButton.textContent =
+            `Refund ${formatTicketPrice(
+                remainingAmount
+            )}`;
+
+    }
+
+}
+
+
+/* =================================
+   PROCESS REFUND
+================================= */
+
+async function processTicketRefund(
+    event
+) {
+
+    event.preventDefault();
+
+
+    if (
+        !currentRefundTicket ||
+        !currentRefundAdmin
+    ) {
+
+        return;
+
+    }
+
+
+    const ticket =
+        currentRefundTicket;
+
+
+    const message =
+        document.getElementById(
+            "ticket-refund-confirm-message"
+        );
+
+
+    const submitButton =
+        document.getElementById(
+            "ticket-refund-confirm-submit"
+        );
+
+
+    const reason =
+        document.getElementById(
+            "ticket-refund-reason"
+        ).value.trim();
+
+
+    if (!reason) {
+
+        message.textContent =
+            "Enter a refund reason.";
+
+        return;
+
+    }
+
+
+    const originalAmount =
+        Number(
+            ticket.amount || 0
+        );
+
+
+    const refundedAmount =
+        Number(
+            ticket.refundedAmount || 0
+        );
+
+
+    const remainingAmount =
+        Math.max(
+            originalAmount -
+            refundedAmount,
+            0
+        );
+
+
+    let refundAmount =
+        remainingAmount;
+
+
+    if (
+        currentRefundAction ===
+        "partial"
+    ) {
+
+        refundAmount =
+            Number(
+                document.getElementById(
+                    "ticket-refund-amount"
+                ).value
+            );
+
+
+        if (
+            !Number.isFinite(
+                refundAmount
+            ) ||
+            refundAmount <= 0
+        ) {
+
+            message.textContent =
+                "Enter a valid refund amount.";
+
+            return;
+
+        }
+
+
+        if (
+            refundAmount >=
+            remainingAmount
+        ) {
+
+            message.textContent =
+                "Partial refund must be less than the remaining amount.";
+
+            return;
+
+        }
+
+    }
+
+
+    if (
+        remainingAmount <= 0
+    ) {
+
+        message.textContent =
+            "This payment has already been fully refunded.";
+
+        return;
+
+    }
+
+
+    try {
+
+        submitButton.disabled =
+            true;
+
+        submitButton.textContent =
+            "Processing...";
+
+        message.textContent =
+            "Processing refund...";
+
+
+        const response =
+            await fetch(
+                "/api/ticket-payment/refund",
+                {
+
+                    method:
+                        "POST",
+
+                    headers: {
+
+                        "Content-Type":
+                            "application/json"
+
+                    },
+
+                    body:
+                        JSON.stringify({
+
+                            ticketId:
+                                ticket.id,
+
+                            refundType:
+                                currentRefundAction ===
+                                "partial"
+                                    ? "partial"
+                                    : "full",
+
+                            amount:
+                                refundAmount,
+
+                            reason,
+
+                            adminName:
+                                currentRefundAdmin
+                                    .adminName,
+
+                            adminPassword:
+                                currentRefundAdmin
+                                    .adminPassword
+
+                        })
+
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (
+            !response.ok ||
+            !result.success
+        ) {
+
+            throw new Error(
+                result.message ||
+                "Refund could not be processed."
+            );
+
+        }
+
+
+        if (result.ticket) {
+
+            const index =
+                currentTicketDatabase
+                    .findIndex(
+                        current =>
+                            String(
+                                current.id
+                            ) ===
+                            String(
+                                result.ticket.id
+                            )
+                    );
+
+
+            if (index !== -1) {
+
+                currentTicketDatabase[
+                    index
+                ] =
+                    result.ticket;
+
+            }
+
+        }
+
+
+        message.textContent =
+            result.refund?.status ===
+            "processed"
+                ? "Refund processed successfully."
+                : "Refund request accepted. Razorpay is processing the refund.";
+
+
+        if (currentManagedShow) {
+
+            renderTicketAnalytics(
+                currentManagedShow,
+                currentTicketDatabase
+            );
+
+        }
+
+
+        renderTicketRows(
+            currentTicketDatabase
+        );
+
+
+        setTimeout(
+            closeTicketRefund,
+            1200
+        );
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Ticket refund error:",
+            error
+        );
+
+
+        message.textContent =
+            error.message;
+
+    }
+
+    finally {
+
+        submitButton.disabled =
+            false;
+
+    }
+
+}
+
+
+/* =================================
+   REFUND FORM EVENTS
+================================= */
+
+function setupTicketRefundForms() {
+
+    const authForm =
+        document.getElementById(
+            "ticket-refund-auth-form"
+        );
+
+
+    const confirmationForm =
+        document.getElementById(
+            "ticket-refund-confirm-form"
+        );
+
+
+    authForm?.addEventListener(
+        "submit",
+        verifyTicketRefundAdmin
+    );
+
+
+    confirmationForm?.addEventListener(
+        "submit",
+        processTicketRefund
     );
 
 }
@@ -2386,13 +3474,23 @@ function setupTicketDatabaseFilters(
                         paymentValue;
 
 
-                    const matchesTicket =
-                        !ticketValue ||
+                    const normalizedTicketStatus =
                         String(
                             ticket.ticketStatus ||
                             ""
-                        ).toLowerCase() ===
-                        ticketValue;
+                        ).toLowerCase();
+
+
+                    const matchesTicket =
+                        !ticketValue ||
+                        (
+                            ticketValue === "used"
+                                ? Boolean(
+                                    ticket.usedAt
+                                )
+                                : normalizedTicketStatus ===
+                                    ticketValue
+                        );
 
 
                     return (

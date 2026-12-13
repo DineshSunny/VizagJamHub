@@ -78,6 +78,8 @@ async function loadShow() {
 
         updateTotal();
 
+        updateQRMode();
+
     }
 
     catch (error) {
@@ -302,6 +304,321 @@ function updateTotal() {
 
 
 /* =================================
+   QR MODE
+================================= */
+
+function updateQRMode() {
+
+    const quantity =
+        Number(
+            document.getElementById(
+                "quantity"
+            ).value
+        );
+
+
+    const qrModeSection =
+        document.getElementById(
+            "qr-mode-section"
+        );
+
+
+    const guestSection =
+        document.getElementById(
+            "guest-whatsapp-section"
+        );
+
+
+    const warning =
+        document.getElementById(
+            "single-qr-warning"
+        );
+
+
+    if (quantity <= 1) {
+
+        qrModeSection.hidden =
+            true;
+
+        guestSection.hidden =
+            true;
+
+        warning.hidden =
+            true;
+
+
+        clearGuestWhatsAppFields();
+
+        return;
+
+    }
+
+
+    qrModeSection.hidden =
+        false;
+
+
+    const selectedMode =
+        getSelectedQRMode();
+
+
+    if (
+        selectedMode ===
+        "single"
+    ) {
+
+        warning.hidden =
+            false;
+
+        guestSection.hidden =
+            true;
+
+        clearGuestWhatsAppFields();
+
+    }
+
+    else {
+
+        warning.hidden =
+            true;
+
+        guestSection.hidden =
+            false;
+
+        renderGuestWhatsAppFields(
+            quantity
+        );
+
+    }
+
+}
+
+
+/* =================================
+   SELECTED QR MODE
+================================= */
+
+function getSelectedQRMode() {
+
+    const quantity =
+        Number(
+            document.getElementById(
+                "quantity"
+            ).value
+        );
+
+
+    if (quantity <= 1) {
+
+        return "single";
+
+    }
+
+
+    const selected =
+        document.querySelector(
+            'input[name="qrMode"]:checked'
+        );
+
+
+    return selected
+        ? selected.value
+        : "separate";
+
+}
+
+
+/* =================================
+   GUEST WHATSAPP FIELDS
+================================= */
+
+function renderGuestWhatsAppFields(
+    quantity
+) {
+
+    const container =
+        document.getElementById(
+            "guest-whatsapp-fields"
+        );
+
+
+    if (!container) {
+        return;
+    }
+
+
+    const existingValues =
+        Array.from(
+            container.querySelectorAll(
+                ".guest-whatsapp-input"
+            )
+        ).map(
+            input =>
+                input.value
+        );
+
+
+    container.innerHTML =
+        "";
+
+
+    for (
+        let index = 1;
+        index < quantity;
+        index++
+    ) {
+
+        const wrapper =
+            document.createElement(
+                "div"
+            );
+
+
+        wrapper.className =
+            "ticket-guest-field";
+
+
+        const label =
+            document.createElement(
+                "label"
+            );
+
+
+        label.setAttribute(
+            "for",
+            `guest-whatsapp-${index}`
+        );
+
+
+        label.textContent =
+            `Guest ${index + 1} WhatsApp Number`;
+
+
+        const input =
+            document.createElement(
+                "input"
+            );
+
+
+        input.type =
+            "tel";
+
+        input.id =
+            `guest-whatsapp-${index}`;
+
+        input.className =
+            "guest-whatsapp-input";
+
+        input.placeholder =
+            `Guest ${index + 1} WhatsApp Number`;
+
+        input.inputMode =
+            "tel";
+
+        input.autocomplete =
+            "tel";
+
+        input.required =
+            true;
+
+
+        if (
+            existingValues[
+                index - 1
+            ]
+        ) {
+
+            input.value =
+                existingValues[
+                    index - 1
+                ];
+
+        }
+
+
+        wrapper.appendChild(
+            label
+        );
+
+
+        wrapper.appendChild(
+            input
+        );
+
+
+        container.appendChild(
+            wrapper
+        );
+
+    }
+
+}
+
+
+/* =================================
+   CLEAR GUEST WHATSAPP
+================================= */
+
+function clearGuestWhatsAppFields() {
+
+    const container =
+        document.getElementById(
+            "guest-whatsapp-fields"
+        );
+
+
+    if (container) {
+
+        container.innerHTML =
+            "";
+
+    }
+
+}
+
+
+/* =================================
+   GET GUEST WHATSAPP
+================================= */
+
+function getGuestWhatsAppNumbers() {
+
+    return Array.from(
+        document.querySelectorAll(
+            ".guest-whatsapp-input"
+        )
+    ).map(
+        input =>
+            input.value.trim()
+    );
+
+}
+
+
+/* =================================
+   VALIDATE PHONE
+================================= */
+
+function isValidTicketPhone(
+    value
+) {
+
+    const normalized =
+        String(value || "")
+            .replace(
+                /[\s()-]/g,
+                ""
+            );
+
+
+    return /^\+?[0-9]{8,15}$/.test(
+        normalized
+    );
+
+}
+
+
+/* =================================
    CREATE PAYMENT ORDER
 ================================= */
 
@@ -362,7 +679,6 @@ async function createPaymentOrder(
     return result;
 
 }
-
 
 /* =================================
    VERIFY PAYMENT
@@ -487,7 +803,10 @@ function openRazorpay(
             showId:
                 String(
                     selectedShow.id
-                )
+                ),
+
+            qrMode:
+                customer.qrMode
 
         },
 
@@ -605,6 +924,11 @@ async function handlePaymentSuccess(
             result.ticket.id;
 
 
+        renderTicketQRResults(
+            result.ticket
+        );
+
+
         message.textContent =
             "";
 
@@ -625,6 +949,210 @@ async function handlePaymentSuccess(
         setPurchaseButton(
             false
         );
+
+    }
+
+}
+
+
+/* =================================
+   RENDER QR RESULTS
+================================= */
+
+function renderTicketQRResults(
+    ticket
+) {
+
+    const container =
+        document.getElementById(
+            "ticket-qr-results"
+        );
+
+
+    const deliveryMessage =
+        document.getElementById(
+            "ticket-delivery-message"
+        );
+
+
+    if (!container) {
+        return;
+    }
+
+
+    container.innerHTML =
+        "";
+
+
+    const admissionTickets =
+        Array.isArray(
+            ticket.tickets
+        )
+            ? ticket.tickets
+            : [];
+
+
+    /*
+     * Backend QR generation will
+     * populate ticket.tickets.
+     */
+
+    if (
+        admissionTickets.length === 0
+    ) {
+
+        container.innerHTML = `
+            <p>
+                Your QR ticket is being prepared.
+            </p>
+        `;
+
+
+        if (deliveryMessage) {
+
+            deliveryMessage.textContent =
+                "Your booking has been confirmed.";
+
+        }
+
+
+        return;
+
+    }
+
+
+    admissionTickets.forEach(
+        (
+            admission,
+            index
+        ) => {
+
+            const card =
+                document.createElement(
+                    "div"
+                );
+
+
+            card.className =
+                "ticket-qr-result-card";
+
+
+            const heading =
+                document.createElement(
+                    "h3"
+                );
+
+
+            heading.textContent =
+                admissionTickets.length === 1
+                    ? "Your Ticket"
+                    : `Ticket ${index + 1}`;
+
+
+            card.appendChild(
+                heading
+            );
+
+
+            if (
+                admission.ticketId
+            ) {
+
+                const ticketId =
+                    document.createElement(
+                        "p"
+                    );
+
+
+                ticketId.textContent =
+                    admission.ticketId;
+
+
+                card.appendChild(
+                    ticketId
+                );
+
+            }
+
+
+            if (
+                admission.qrImage
+            ) {
+
+                const qrImage =
+                    document.createElement(
+                        "img"
+                    );
+
+
+                qrImage.src =
+                    admission.qrImage;
+
+                qrImage.alt =
+                    `QR Ticket ${index + 1}`;
+
+                qrImage.className =
+                    "ticket-qr-image";
+
+
+                card.appendChild(
+                    qrImage
+                );
+
+            }
+
+
+            if (
+                admission.phone
+            ) {
+
+                const phone =
+                    document.createElement(
+                        "p"
+                    );
+
+
+                phone.textContent =
+                    "WhatsApp: " +
+                    admission.phone;
+
+
+                card.appendChild(
+                    phone
+                );
+
+            }
+
+
+            container.appendChild(
+                card
+            );
+
+        }
+    );
+
+
+    if (deliveryMessage) {
+
+        if (
+            ticket.qrMode ===
+            "single" &&
+            Number(
+                ticket.quantity
+            ) > 1
+        ) {
+
+            deliveryMessage.textContent =
+                `This QR admits ${ticket.quantity} people and can only be scanned once.`;
+
+        }
+
+        else {
+
+            deliveryMessage.textContent =
+                "Each QR ticket can be used independently.";
+
+        }
 
     }
 
@@ -656,6 +1184,149 @@ function setPurchaseButton(
 
 }
 
+
+/* =================================
+   BUILD CUSTOMER
+================================= */
+
+function buildTicketCustomer(
+    quantity
+) {
+
+    const name =
+        document.getElementById(
+            "name"
+        ).value.trim();
+
+
+    const phone =
+        document.getElementById(
+            "phone"
+        ).value.trim();
+
+
+    const email =
+        document.getElementById(
+            "email"
+        ).value.trim();
+
+
+    if (!name) {
+
+        throw new Error(
+            "Enter your name."
+        );
+
+    }
+
+
+    if (
+        !isValidTicketPhone(
+            phone
+        )
+    ) {
+
+        throw new Error(
+            "Enter a valid Phone / WhatsApp number."
+        );
+
+    }
+
+
+    if (!email) {
+
+        throw new Error(
+            "Enter your email address."
+        );
+
+    }
+
+
+    const qrMode =
+        getSelectedQRMode();
+
+
+    const guestWhatsApp =
+        [];
+
+
+    if (
+        quantity > 1 &&
+        qrMode ===
+        "separate"
+    ) {
+
+        const guestNumbers =
+            getGuestWhatsAppNumbers();
+
+
+        if (
+            guestNumbers.length !==
+            quantity - 1
+        ) {
+
+            throw new Error(
+                "Enter a WhatsApp number for every guest."
+            );
+
+        }
+
+
+        guestNumbers.forEach(
+            (
+                guestPhone,
+                index
+            ) => {
+
+                if (
+                    !isValidTicketPhone(
+                        guestPhone
+                    )
+                ) {
+
+                    throw new Error(
+                        `Enter a valid WhatsApp number for Guest ${index + 2}.`
+                    );
+
+                }
+
+
+                guestWhatsApp.push(
+                    guestPhone
+                );
+
+            }
+        );
+
+    }
+
+
+    return {
+
+        showId:
+            selectedShow.id,
+
+        name:
+            name,
+
+        phone:
+            phone,
+
+        email:
+            email,
+
+        quantity:
+            quantity,
+
+        qrMode:
+            qrMode,
+
+        guestWhatsApp:
+            guestWhatsApp
+
+    };
+
+}
 
 /* =================================
    SUBMIT TICKET FORM
@@ -712,30 +1383,10 @@ document.getElementById(
             }
 
 
-            const customer = {
-
-                showId:
-                    selectedShow.id,
-
-                name:
-                    document.getElementById(
-                        "name"
-                    ).value.trim(),
-
-                phone:
-                    document.getElementById(
-                        "phone"
-                    ).value.trim(),
-
-                email:
-                    document.getElementById(
-                        "email"
-                    ).value.trim(),
-
-                quantity:
+            const customer =
+                buildTicketCustomer(
                     quantity
-
-            };
+                );
 
 
             message.textContent =
@@ -767,10 +1418,9 @@ document.getElementById(
              * Razorpay Checkout is now
              * responsible for the payment.
              *
-             * The button is restored here
-             * because the customer may close
-             * the Razorpay window without
-             * completing payment.
+             * Restore the button because
+             * the customer may close the
+             * Razorpay window.
              */
 
             setPurchaseButton(
@@ -812,9 +1462,75 @@ document.getElementById(
 
     "input",
 
-    updateTotal
+    function () {
+
+        const quantityInput =
+            document.getElementById(
+                "quantity"
+            );
+
+
+        let quantity =
+            Number(
+                quantityInput.value
+            );
+
+
+        if (
+            Number.isFinite(quantity) &&
+            quantity > 10
+        ) {
+
+            quantity =
+                10;
+
+            quantityInput.value =
+                "10";
+
+        }
+
+
+        if (
+            Number.isFinite(quantity) &&
+            quantity < 1
+        ) {
+
+            quantity =
+                1;
+
+            quantityInput.value =
+                "1";
+
+        }
+
+
+        updateTotal();
+
+        updateQRMode();
+
+    }
 
 );
+
+
+/* =================================
+   QR MODE CHANGE
+================================= */
+
+document
+    .querySelectorAll(
+        'input[name="qrMode"]'
+    )
+    .forEach(
+        input => {
+
+            input.addEventListener(
+                "change",
+                updateQRMode
+            );
+
+        }
+    );
 
 
 /* =================================

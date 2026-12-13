@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>QR Scanner | Vizag JamHub</title>
+
+
+    <!-- DESKTOP STYLES -->
+
+    <link
+        rel="stylesheet"
+        href="/css/website/global.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/css/website/logo.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/css/website/buttons.css"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/css/website/pages/admin/ticket.css"
+    >
+
+
+    <!-- MOBILE STYLES -->
+
+    <link
+        rel="stylesheet"
+        href="/css/mobile/global.css"
+        media="screen and (max-width:768px)"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/css/mobile/logo.css"
+        media="screen and (max-width:768px)"
+    >
+
+    <link
+        rel="stylesheet"
+        href="/css/mobile/buttons.css"
+        media="screen and (max-width:768px)"
+    >
+
+</head>
+
+
+<body>
+
+
+    <!-- BACKGROUND VIDEO -->
+
+    <video
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        id="bg-video"
+    >
+
+        <source
+            src="/video/1.mp4"
+            type="video/mp4"
+        >
+
+    </video>
+
+
+    <!-- MUSIC NOTES -->
+
+    <div class="music-notes">
+
+        <span>♪</span>
+        <span>♫</span>
+        <span>♬</span>
+        <span>♩</span>
+        <span>𝄞</span>
+        <span>♭</span>
+        <span>♯</span>
+        <span>♬</span>
+        <span>♫</span>
+        <span>♪</span>
+        <span>♩</span>
+        <span>𝄢</span>
+
+    </div>
+
+
+    <main class="ticket-scanner-wrapper">
+
+
+        <h1>
+            QR SCANNER
+        </h1>
+
+
+        <!-- SCANNER CONTROLS -->
+
+        <div class="ticket-scanner-controls">
+
+
+            <select
+                id="scanner-show-select"
+                class="ticket-scanner-select"
+            >
+
+                <option value="">
+                    SELECT SHOW
+                </option>
+
+            </select>
+
+
+            <button
+                type="button"
+                id="scanner-start-btn"
+                class="ticket-management-btn"
+            >
+                START SCANNER
+            </button>
+
+
+            <p
+                id="scanner-status"
+                class="scanner-status"
+            ></p>
+
+
+        </div>
+
+
+        <!-- CAMERA -->
+
+        <section
+            id="scanner-area"
+            class="scanner-area"
+            hidden
+        >
+
+            <div
+                id="ticket-qr-reader"
+                class="ticket-qr-reader"
+            ></div>
+
+        </section>
+
+
+        <!-- SCAN RESULT -->
+
+        <section
+            id="scanner-result"
+            class="scanner-result"
+            hidden
+        >
+
+            <div
+                id="scanner-result-card"
+                class="scanner-result-card"
+            >
+
+                <h2 id="scanner-result-title">
+                    VALID TICKET
+                </h2>
+
+
+                <div class="scanner-result-details">
+
+
+                    <div>
+
+                        <span>
+                            Booking ID
+                        </span>
+
+                        <strong id="scanner-result-booking">
+                            -
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Ticket ID
+                        </span>
+
+                        <strong id="scanner-result-ticket">
+                            -
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Customer
+                        </span>
+
+                        <strong id="scanner-result-customer">
+                            -
+                        </strong>
+
+                    </div>
+
+
+                    <div>
+
+                        <span>
+                            Admits
+                        </span>
+
+                        <strong id="scanner-result-admits">
+                            -
+                        </strong>
+
+                    </div>
+
+
+                    <div
+                        id="scanner-used-row"
+                        hidden
+                    >
+
+                        <span>
+                            Used
+                        </span>
+
+                        <strong id="scanner-result-used">
+                            -
+                        </strong>
+
+                    </div>
+
+
+                </div>
+
+
+                <strong
+                    id="scanner-result-message"
+                    class="scanner-result-message"
+                >
+                    ENTRY APPROVED
+                </strong>
+
+
+            </div>
+
+        </section>
+
+
+        <!-- BACK -->
+
+        <div class="scanner-back">
+
+            <a
+                href="/pages/admin/tickets/ticketmanagement.html"
+                class="ticket-secondary-btn"
+            >
+                BACK TO TICKETS
+            </a>
+
+        </div>
+
+
+    </main>
+
+
+    <!-- SHARED JAVASCRIPT -->
+
+<script src="/js/pagebehaviour.js"></script>
+<script src="/js/mobile.js"></script>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="/js/admin/tickets/ticket_scanner.js"></script>
+
+
+    <!-- SCANNER -->
+
+    <script src="/js/admin/tickets/ticket_scanner.js"></script>
+
+
+</body>
+
+</html>

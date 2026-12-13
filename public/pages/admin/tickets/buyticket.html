@@ -114,7 +114,7 @@
             <input
                 type="tel"
                 id="phone"
-                placeholder="Phone Number"
+                placeholder="Phone / WhatsApp Number"
                 inputmode="tel"
                 autocomplete="tel"
                 required
@@ -143,6 +143,101 @@
                 max="10"
                 required
             >
+
+
+            <!-- QR MODE -->
+
+            <section
+                id="qr-mode-section"
+                class="ticket-qr-mode"
+                hidden
+            >
+
+                <h3>
+                    How would you like your QR codes?
+                </h3>
+
+
+                <label class="ticket-qr-option">
+
+                    <input
+                        type="radio"
+                        name="qrMode"
+                        value="single"
+                    >
+
+                    <span>
+
+                        <strong>
+                            ONE QR FOR ALL TICKETS
+                        </strong>
+
+                        <small>
+                            Everyone must enter together.
+                        </small>
+
+                    </span>
+
+                </label>
+
+
+                <label class="ticket-qr-option">
+
+                    <input
+                        type="radio"
+                        name="qrMode"
+                        value="separate"
+                        checked
+                    >
+
+                    <span>
+
+                        <strong>
+                            SEPARATE QR FOR EACH TICKET
+                        </strong>
+
+                        <small>
+                            Recommended if guests may arrive at different times.
+                        </small>
+
+                    </span>
+
+                </label>
+
+
+                <p
+                    id="single-qr-warning"
+                    class="ticket-qr-warning"
+                    hidden
+                >
+                    This QR admits all people in this booking
+                    and can only be scanned once.
+                </p>
+
+            </section>
+
+
+            <!-- GUEST WHATSAPP NUMBERS -->
+
+            <section
+                id="guest-whatsapp-section"
+                class="ticket-guest-whatsapp"
+                hidden
+            >
+
+                <h3>
+                    Guest WhatsApp Numbers
+                </h3>
+
+                <p>
+                    Each guest will receive their own QR ticket.
+                </p>
+
+
+                <div id="guest-whatsapp-fields">
+                </div>
+
+            </section>
 
 
             <p id="total">
@@ -179,13 +274,31 @@
                 PAYMENT SUCCESSFUL
             </h2>
 
+
             <p>
                 Your ticket has been confirmed.
             </p>
 
+
             <p>
                 Booking ID:
                 <strong id="booking-id"></strong>
+            </p>
+
+
+            <!-- QR TICKETS -->
+
+            <div
+                id="ticket-qr-results"
+                class="ticket-qr-results"
+            >
+            </div>
+
+
+            <p
+                id="ticket-delivery-message"
+                class="ticket-delivery-message"
+            >
             </p>
 
         </section>

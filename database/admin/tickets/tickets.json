@@ -8,10 +8,10 @@
     "quantity": 2,
     "amount": 998,
     "paymentStatus": "Paid",
-    "ticketStatus": "Valid",
+    "ticketStatus": "Used",
     "paymentId": "PAY-TEST-001",
     "createdAt": "2026-10-20T12:30:00.000Z",
-    "updatedAt": "2026-12-12T02:25:33.444Z"
+    "updatedAt": "2026-12-12T23:03:25.976Z"
   },
   {
     "id": "VJH-TEST-002",

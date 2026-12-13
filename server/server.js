@@ -118,7 +118,7 @@ app.use(chordsRoutes);
 
 app.use(showsRoutes);
 
-app.use(ticketRoutes);
+app.use("/api/tickets", ticketRoutes);
 
 app.use(ticketPaymentRoutes);
 
