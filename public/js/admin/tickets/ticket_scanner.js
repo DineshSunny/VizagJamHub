@@ -8,6 +8,8 @@ let scannerRunning = false;
 
 let scannerProcessing = false;
 
+let scannerResultTimer = null;
+
 
 /* =================================
    LOAD SHOWS
@@ -515,10 +517,69 @@ async function handleTicketScan(
             await response.json();
 
 
+        const valid =
+            response.ok &&
+            (
+                String(
+                    result.status || ""
+                )
+                    .trim()
+                    .toUpperCase() === "VALID" ||
+
+                String(
+                    result.status || ""
+                )
+                    .trim()
+                    .toUpperCase() === "VALID TICKET"
+            );
+
+
+        if (scannerResultTimer) {
+
+            clearTimeout(
+                scannerResultTimer
+            );
+
+            scannerResultTimer = null;
+
+        }
+
+
         showScannerResult(
             result,
-            response.ok
+            valid
         );
+
+
+        scannerProcessing = false;
+
+
+        if (valid) {
+
+            scannerResultTimer =
+                window.setTimeout(
+                    () => {
+
+                        hideScannerResult();
+
+                        scannerResultTimer =
+                            null;
+
+                        setScannerStatus(
+                            "Scanner active."
+                        );
+
+                    },
+                    3000
+                );
+
+        } else {
+
+            setScannerStatus(
+                "Scanner active."
+            );
+
+        }
 
 
     } catch (error) {
@@ -529,33 +590,36 @@ async function handleTicketScan(
         );
 
 
+        if (scannerResultTimer) {
+
+            clearTimeout(
+                scannerResultTimer
+            );
+
+            scannerResultTimer = null;
+
+        }
+
+
         showScannerResult(
             {
                 status: "ERROR",
 
                 message:
-                    "Unable to verify ticket."
+                    "INVALID QR CODE"
             },
             false
         );
 
+
+        scannerProcessing = false;
+
+
+        setScannerStatus(
+            "Scanner active."
+        );
+
     }
-
-
-    window.setTimeout(
-        () => {
-
-            scannerProcessing = false;
-
-            hideScannerResult();
-
-            setScannerStatus(
-                "Scanner active."
-            );
-
-        },
-        2000
-    );
 
 }
 
@@ -574,49 +638,34 @@ function showScannerResult(
             "scanner-result"
         );
 
+
     const resultCard =
         document.getElementById(
             "scanner-result-card"
         );
+
 
     const title =
         document.getElementById(
             "scanner-result-title"
         );
 
-    const booking =
-        document.getElementById(
-            "scanner-result-booking"
-        );
-
-    const ticket =
-        document.getElementById(
-            "scanner-result-ticket"
-        );
 
     const customer =
         document.getElementById(
             "scanner-result-customer"
         );
 
-    const admits =
-        document.getElementById(
-            "scanner-result-admits"
-        );
-
-    const usedRow =
-        document.getElementById(
-            "scanner-used-row"
-        );
-
-    const used =
-        document.getElementById(
-            "scanner-result-used"
-        );
 
     const message =
         document.getElementById(
             "scanner-result-message"
+        );
+
+
+    const scannerArea =
+        document.getElementById(
+            "scanner-area"
         );
 
 
@@ -628,131 +677,278 @@ function showScannerResult(
     const status =
         String(
             result.status || ""
-        ).toUpperCase();
+        )
+            .trim()
+            .toUpperCase();
 
 
-    if (title) {
+    const valid =
+        success &&
+        (
+            status === "VALID" ||
+            status === "VALID TICKET"
+        );
 
-        if (
-            success &&
-            (
-                status === "VALID" ||
-                status === "VALID TICKET"
-            )
-        ) {
 
+    const used =
+        status === "USED" ||
+        status === "ALREADY USED";
+
+
+    if (valid) {
+
+        if (title) {
             title.textContent =
-                "VALID TICKET";
+                "ADMIT";
+        }
 
-        } else if (
-            status === "USED" ||
-            status === "ALREADY USED"
-        ) {
 
-            title.textContent =
-                "ALREADY USED";
+        if (customer) {
 
-        } else if (
-            status === "WRONG SHOW"
-        ) {
-
-            title.textContent =
-                "WRONG SHOW";
-
-        } else {
-
-            title.textContent =
-                "TICKET INVALID";
+            customer.textContent =
+                result.customer ||
+                result.customerName ||
+                "";
 
         }
 
-    }
+
+        if (message) {
+            message.textContent = "";
+        }
 
 
-    if (booking) {
-
-        booking.textContent =
-            result.bookingId ||
-            "-";
-
-    }
+        if (resultCard) {
+            resultCard.dataset.status =
+                "valid";
+        }
 
 
-    if (ticket) {
-
-        ticket.textContent =
-            result.ticketId ||
-            "-";
-
-    }
+        if (scannerArea) {
+            scannerArea.dataset.status =
+                "valid";
+        }
 
 
-    if (customer) {
-
-        customer.textContent =
-            result.customer ||
-            result.customerName ||
-            "-";
+        playScannerSuccessSound();
 
     }
 
+    else if (used) {
 
-    if (admits) {
+        if (title) {
+            title.textContent =
+                "USED";
+        }
 
-        admits.textContent =
-            result.admits ??
-            "-";
+
+        if (customer) {
+
+            customer.textContent =
+                result.customer ||
+                result.customerName ||
+                "";
+
+        }
+
+
+        if (message) {
+            message.textContent =
+                "TICKET ALREADY USED";
+        }
+
+
+        if (resultCard) {
+            resultCard.dataset.status =
+                "invalid";
+        }
+
+
+        if (scannerArea) {
+            scannerArea.dataset.status =
+                "invalid";
+        }
+
+
+        playScannerErrorSound();
+
+    }
+
+    else {
+
+        if (title) {
+            title.textContent =
+                "NOT VALID";
+        }
+
+
+        if (customer) {
+
+            customer.textContent =
+                result.customer ||
+                result.customerName ||
+                "";
+
+        }
+
+
+        if (message) {
+
+            message.textContent =
+                result.message ||
+                "INVALID QR CODE";
+
+        }
+
+
+        if (resultCard) {
+            resultCard.dataset.status =
+                "invalid";
+        }
+
+
+        if (scannerArea) {
+            scannerArea.dataset.status =
+                "invalid";
+        }
+
+
+        playScannerErrorSound();
 
     }
 
 
-    if (
-        result.usedAt &&
-        usedRow &&
-        used
-    ) {
-
-        usedRow.hidden = false;
-
-        used.textContent =
-            formatScannerDateTime(
-                result.usedAt
-            );
-
-    } else if (usedRow) {
-
-        usedRow.hidden = true;
-
-    }
-
-
-    if (message) {
-
-        message.textContent =
-            result.message ||
-            (
-                success
-                    ? "ENTRY APPROVED"
-                    : "ENTRY DENIED"
-            );
-
-    }
-
-
-    if (resultCard) {
-
-        resultCard.dataset.status =
-            success
-                ? "valid"
-                : "invalid";
-
-    }
-
-
-    resultSection.hidden = false;
+    resultSection.hidden =
+        false;
 
 }
 
+
+/* =================================
+   SCANNER SOUNDS
+================================= */
+
+function playScannerSuccessSound() {
+
+    playScannerTone(
+        880,
+        0.14
+    );
+
+}
+
+
+function playScannerErrorSound() {
+
+    playScannerTone(
+        220,
+        0.16
+    );
+
+
+    window.setTimeout(
+        () => {
+
+            playScannerTone(
+                220,
+                0.16
+            );
+
+        },
+        220
+    );
+
+}
+
+
+function playScannerTone(
+    frequency,
+    duration
+) {
+
+    try {
+
+        const AudioContext =
+            window.AudioContext ||
+            window.webkitAudioContext;
+
+
+        if (!AudioContext) {
+            return;
+        }
+
+
+        const context =
+            new AudioContext();
+
+
+        const oscillator =
+            context.createOscillator();
+
+
+        const gain =
+            context.createGain();
+
+
+        oscillator.type =
+            "sine";
+
+
+        oscillator.frequency.value =
+            frequency;
+
+
+        gain.gain.setValueAtTime(
+            0.22,
+            context.currentTime
+        );
+
+
+        gain.gain.exponentialRampToValueAtTime(
+            0.001,
+            context.currentTime +
+            duration
+        );
+
+
+        oscillator.connect(
+            gain
+        );
+
+
+        gain.connect(
+            context.destination
+        );
+
+
+        oscillator.start();
+
+
+        oscillator.stop(
+            context.currentTime +
+            duration
+        );
+
+
+        oscillator.addEventListener(
+            "ended",
+            () => {
+
+                context.close();
+
+            }
+        );
+
+    } catch (error) {
+
+        console.error(
+            "Scanner sound error:",
+            error
+        );
+
+    }
+
+}
 
 /* =================================
    HIDE RESULT
@@ -766,8 +962,36 @@ function hideScannerResult() {
         );
 
 
+    const scannerArea =
+        document.getElementById(
+            "scanner-area"
+        );
+
+
+    const resultCard =
+        document.getElementById(
+            "scanner-result-card"
+        );
+
+
     if (result) {
         result.hidden = true;
+    }
+
+
+    if (scannerArea) {
+
+        delete scannerArea
+            .dataset.status;
+
+    }
+
+
+    if (resultCard) {
+
+        delete resultCard
+            .dataset.status;
+
     }
 
 }
