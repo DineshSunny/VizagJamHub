@@ -1,13 +1,85 @@
 /* =================================
+   TICKET SHOW CAROUSEL
+================================= */
+
+#shows-container {
+    width: 100%;
+}
+
+
+/* =================================
+   SHOW CARD
+================================= */
+
+#shows-container .index-show-card {
+    min-width: 0;
+}
+
+
+/* =================================
+   SHOW POSTER
+================================= */
+
+#shows-container .index-show-poster {
+    width: 100%;
+}
+
+
+/* =================================
+   SHOW TITLE
+================================= */
+
+#shows-container .index-show-title {
+    width: 100%;
+
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* =================================
+   SHOW DATE
+================================= */
+
+#shows-container .index-show-date {
+    overflow: hidden;
+
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+
+/* =================================
+   SHOW PRICE
+================================= */
+
+#shows-container .index-show-price {
+    white-space: nowrap;
+}
+
+
+/* =================================
    TICKET MANAGEMENT
 ================================= */
 
-#ticket-analytics,
-#ticket-customers {
+#ticket-analytics {
     width: min(1180px, calc(100% - 60px));
     margin: 0 auto;
 }
 
+
+
+/* =================================
+   TICKET DATABASE WIDTH
+================================= */
+
+#ticket-customers {
+    width: calc(100% - 60px);
+    max-width: 1600px;
+    margin: 0 auto;
+}
 
 /* =================================
    SELECTED SHOW
