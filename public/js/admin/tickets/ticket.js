@@ -1235,6 +1235,8 @@ function renderTicketDatabase(
                             <th>Payment</th>
 
                             <th>Payment Actions</th>
+                            
+                            <th>Download</th>
 
                         </tr>
 
@@ -2011,11 +2013,28 @@ function renderTicketRows(
                 </td>
 
 
-                <td>
+                                <td>
 
                     ${renderPaymentActions(
                         ticket
                     )}
+
+                </td>
+
+
+                <td>
+
+                    <button
+                        type="button"
+                        class="ticket-download-btn"
+                        data-download-ticket="${escapeTicketHTML(
+                            ticket.id || ""
+                        )}"
+                    >
+                        <i class="fa-solid fa-download"></i>
+
+                        Download
+                    </button>
 
                 </td>
 
@@ -2131,6 +2150,1226 @@ function renderPaymentActions(
 
 
 /* =================================
+   DOWNLOAD TICKET
+================================= */
+
+async function downloadManagedTicket(
+    ticketId,
+    button
+) {
+
+    const ticket =
+        currentTicketDatabase.find(
+            current =>
+                String(current.id) ===
+                String(ticketId)
+        );
+
+
+    if (
+        !ticket ||
+        !currentManagedShow
+    ) {
+
+        return;
+
+    }
+
+
+    const originalHTML =
+        button
+            ? button.innerHTML
+            : "";
+
+
+    try {
+
+        if (
+            !window.jspdf ||
+            !window.jspdf.jsPDF
+        ) {
+
+            throw new Error(
+                "PDF library is unavailable."
+            );
+
+        }
+
+
+        if (button) {
+
+            button.disabled =
+                true;
+
+            button.innerHTML = `
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Downloading...
+            `;
+
+        }
+
+
+        const {
+            jsPDF
+        } = window.jspdf;
+
+
+        const pdf =
+            new jsPDF({
+                orientation:
+                    "portrait",
+
+                unit:
+                    "mm",
+
+                format:
+                    "a4"
+            });
+
+
+        await buildManagedTicketPDF(
+            pdf,
+            ticket,
+            currentManagedShow
+        );
+
+
+        const bookingId =
+            ticket.bookingId ||
+            ticket.id ||
+            "Ticket";
+
+
+        const safeBookingId =
+            String(bookingId)
+                .replace(
+                    /[^a-zA-Z0-9_-]/g,
+                    "-"
+                );
+
+
+        pdf.save(
+            `Vizag-JamHub-Ticket-${safeBookingId}.pdf`
+        );
+
+    }
+
+    catch (error) {
+
+        console.error(
+            "Ticket download error:",
+            error
+        );
+
+    }
+
+    finally {
+
+        if (button) {
+
+            button.disabled =
+                false;
+
+            button.innerHTML =
+                originalHTML;
+
+        }
+
+    }
+
+}
+
+
+/* =================================
+   BUILD TICKET PDF
+================================= */
+
+async function buildManagedTicketPDF(
+    pdf,
+    ticket,
+    show
+) {
+
+    const pageWidth =
+        pdf.internal.pageSize.getWidth();
+
+
+    const pageHeight =
+        pdf.internal.pageSize.getHeight();
+
+
+    const margin =
+        18;
+
+
+    const contentWidth =
+        pageWidth -
+        (margin * 2);
+
+
+    let y =
+        18;
+
+
+    /* =================================
+       BRAND
+    ================================= */
+
+    pdf.setTextColor(
+        25,
+        25,
+        25
+    );
+
+
+    pdf.setFont(
+        "helvetica",
+        "bold"
+    );
+
+
+    pdf.setFontSize(
+        12
+    );
+
+
+    pdf.text(
+        "VIZAG JAMHUB",
+        pageWidth / 2,
+        y,
+        {
+            align:
+                "center"
+        }
+    );
+
+
+    y += 10;
+
+
+    /* =================================
+       PAYMENT
+    ================================= */
+
+    pdf.setTextColor(
+        20,
+        148,
+        71
+    );
+
+
+    pdf.setFontSize(
+        23
+    );
+
+
+    pdf.text(
+        "PAYMENT SUCCESSFUL",
+        pageWidth / 2,
+        y,
+        {
+            align:
+                "center"
+        }
+    );
+
+
+    y += 7;
+
+
+    pdf.setTextColor(
+        100,
+        100,
+        100
+    );
+
+
+    pdf.setFont(
+        "helvetica",
+        "normal"
+    );
+
+
+    pdf.setFontSize(
+        9
+    );
+
+
+    pdf.text(
+        "Your booking has been confirmed.",
+        pageWidth / 2,
+        y,
+        {
+            align:
+                "center"
+        }
+    );
+
+
+    y += 14;
+
+
+    /* =================================
+       POSTER
+    ================================= */
+
+    if (show.poster) {
+
+        try {
+
+            const posterData =
+                await managedTicketImageToDataURL(
+                    show.poster
+                );
+
+
+            if (posterData) {
+
+                pdf.addImage(
+                    posterData,
+                    getManagedTicketImageFormat(
+                        posterData
+                    ),
+                    margin,
+                    y,
+                    38,
+                    48
+                );
+
+            }
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "PDF poster error:",
+                error
+            );
+
+        }
+
+    }
+
+
+    /* =================================
+       SHOW DETAILS
+    ================================= */
+
+    const showX =
+        margin + 46;
+
+
+    pdf.setTextColor(
+        20,
+        20,
+        20
+    );
+
+
+    pdf.setFont(
+        "helvetica",
+        "bold"
+    );
+
+
+    pdf.setFontSize(
+        17
+    );
+
+
+    const showTitle =
+        pdf.splitTextToSize(
+            show.title || "",
+            contentWidth - 46
+        );
+
+
+    pdf.text(
+        showTitle,
+        showX,
+        y + 5
+    );
+
+
+    let showY =
+        y +
+        12 +
+        (
+            Math.max(
+                showTitle.length - 1,
+                0
+            ) * 6
+        );
+
+
+    pdf.setFont(
+        "helvetica",
+        "normal"
+    );
+
+
+    pdf.setFontSize(
+        10
+    );
+
+
+    pdf.setTextColor(
+        80,
+        80,
+        80
+    );
+
+
+    if (show.venue) {
+
+        pdf.text(
+            String(show.venue),
+            showX,
+            showY
+        );
+
+        showY += 6;
+
+    }
+
+
+    const showDate =
+        formatManagedTicketDate(
+            show.date
+        );
+
+
+    if (showDate) {
+
+        pdf.text(
+            showDate,
+            showX,
+            showY
+        );
+
+        showY += 6;
+
+    }
+
+
+    const showTime =
+        formatManagedTicketTime(
+            show.startTime,
+            show.endTime
+        );
+
+
+    if (showTime) {
+
+        pdf.text(
+            showTime,
+            showX,
+            showY
+        );
+
+    }
+
+
+    y += 56;
+
+
+    pdf.setDrawColor(
+        220,
+        220,
+        220
+    );
+
+
+    pdf.line(
+        margin,
+        y,
+        pageWidth - margin,
+        y
+    );
+
+
+    y += 10;
+
+
+    /* =================================
+       BOOKING DETAILS
+    ================================= */
+
+    const customerName =
+        ticket.customer?.name ||
+        ticket.name ||
+        "";
+
+
+    const bookingId =
+        ticket.bookingId ||
+        ticket.id ||
+        "";
+
+
+    const quantity =
+        ticket.quantity ||
+        1;
+
+
+    const amount =
+        formatTicketPrice(
+            getManagedTicketAmount(
+                ticket
+            )
+        );
+
+
+    y =
+        addManagedPDFDetail(
+            pdf,
+            "Customer",
+            customerName,
+            margin,
+            y,
+            contentWidth
+        );
+
+
+    y =
+        addManagedPDFDetail(
+            pdf,
+            "Booking ID",
+            bookingId,
+            margin,
+            y,
+            contentWidth
+        );
+
+
+    y =
+        addManagedPDFDetail(
+            pdf,
+            "Quantity",
+            quantity,
+            margin,
+            y,
+            contentWidth
+        );
+
+
+    y =
+        addManagedPDFDetail(
+            pdf,
+            "Amount Paid",
+            amount,
+            margin,
+            y,
+            contentWidth
+        );
+
+
+    y += 5;
+
+
+    /* =================================
+       IMPORTANT INFORMATION
+    ================================= */
+
+    const showInfo =
+        String(
+            show.info || ""
+        ).trim();
+
+
+    if (showInfo) {
+
+        if (
+            y + 35 >
+            pageHeight - margin
+        ) {
+
+            pdf.addPage();
+
+            y =
+                margin;
+
+        }
+
+
+        pdf.setFont(
+            "helvetica",
+            "bold"
+        );
+
+
+        pdf.setTextColor(
+            120,
+            90,
+            20
+        );
+
+
+        pdf.setFontSize(
+            10
+        );
+
+
+        pdf.text(
+            "IMPORTANT INFORMATION",
+            margin,
+            y
+        );
+
+
+        y += 6;
+
+
+        pdf.setFont(
+            "helvetica",
+            "normal"
+        );
+
+
+        pdf.setTextColor(
+            70,
+            70,
+            70
+        );
+
+
+        pdf.setFontSize(
+            9
+        );
+
+
+        const infoLines =
+            pdf.splitTextToSize(
+                showInfo,
+                contentWidth
+            );
+
+
+        pdf.text(
+            infoLines,
+            margin,
+            y
+        );
+
+
+        y +=
+            (
+                infoLines.length *
+                4.5
+            ) +
+            9;
+
+    }
+
+
+    /* =================================
+       QR TICKETS
+    ================================= */
+
+    const admissions =
+        getManagedAdmissions(
+            ticket
+        );
+
+
+    for (
+        let index = 0;
+        index < admissions.length;
+        index++
+    ) {
+
+        const admission =
+            admissions[index];
+
+
+        if (
+            y + 82 >
+            pageHeight - margin
+        ) {
+
+            pdf.addPage();
+
+            y =
+                margin;
+
+        }
+
+
+        const admissionId =
+            admission.ticketId ||
+            admission.id ||
+            `Ticket ${index + 1}`;
+
+
+        const admits =
+            Number(
+                admission.admits ||
+                1
+            );
+
+
+        pdf.setDrawColor(
+            215,
+            215,
+            215
+        );
+
+
+        pdf.roundedRect(
+            margin,
+            y,
+            contentWidth,
+            76,
+            3,
+            3
+        );
+
+
+        y += 8;
+
+
+        pdf.setTextColor(
+            20,
+            20,
+            20
+        );
+
+
+        pdf.setFont(
+            "helvetica",
+            "bold"
+        );
+
+
+        pdf.setFontSize(
+            11
+        );
+
+
+        pdf.text(
+            "YOUR TICKET",
+            pageWidth / 2,
+            y,
+            {
+                align:
+                    "center"
+            }
+        );
+
+
+        y += 6;
+
+
+        pdf.setFontSize(
+            9
+        );
+
+
+        pdf.text(
+            String(admissionId),
+            pageWidth / 2,
+            y,
+            {
+                align:
+                    "center"
+            }
+        );
+
+
+        y += 5;
+
+
+        pdf.setFont(
+            "helvetica",
+            "normal"
+        );
+
+
+        pdf.setTextColor(
+            90,
+            90,
+            90
+        );
+
+
+        pdf.text(
+            `Admits ${admits}`,
+            pageWidth / 2,
+            y,
+            {
+                align:
+                    "center"
+            }
+        );
+
+
+        y += 4;
+
+
+        if (admission.qrImage) {
+
+            try {
+
+                pdf.addImage(
+                    admission.qrImage,
+                    getManagedTicketImageFormat(
+                        admission.qrImage
+                    ),
+                    (
+                        pageWidth -
+                        42
+                    ) / 2,
+                    y,
+                    42,
+                    42
+                );
+
+            }
+
+            catch (error) {
+
+                console.error(
+                    "PDF QR error:",
+                    error
+                );
+
+            }
+
+        }
+
+
+        y += 48;
+
+
+        pdf.setFontSize(
+            8
+        );
+
+
+        pdf.text(
+            "Present this QR code at the entrance. Each QR code can only be used once.",
+            pageWidth / 2,
+            y,
+            {
+                align:
+                    "center"
+            }
+        );
+
+
+        y += 14;
+
+    }
+
+}
+
+
+/* =================================
+   PDF DETAIL
+================================= */
+
+function addManagedPDFDetail(
+    pdf,
+    label,
+    value,
+    x,
+    y,
+    width
+) {
+
+    pdf.setFont(
+        "helvetica",
+        "normal"
+    );
+
+
+    pdf.setFontSize(
+        8
+    );
+
+
+    pdf.setTextColor(
+        120,
+        120,
+        120
+    );
+
+
+    pdf.text(
+        String(label),
+        x,
+        y
+    );
+
+
+    y += 5;
+
+
+    pdf.setFont(
+        "helvetica",
+        "bold"
+    );
+
+
+    pdf.setFontSize(
+        10
+    );
+
+
+    pdf.setTextColor(
+        25,
+        25,
+        25
+    );
+
+
+    const lines =
+        pdf.splitTextToSize(
+            String(value || ""),
+            width
+        );
+
+
+    pdf.text(
+        lines,
+        x,
+        y
+    );
+
+
+    return (
+        y +
+        (
+            lines.length *
+            5
+        ) +
+        4
+    );
+
+}
+
+
+/* =================================
+   GET ADMISSIONS
+================================= */
+
+function getManagedAdmissions(
+    ticket
+) {
+
+    if (
+        Array.isArray(
+            ticket.tickets
+        )
+    ) {
+
+        return ticket.tickets;
+
+    }
+
+
+    if (
+        Array.isArray(
+            ticket.admissions
+        )
+    ) {
+
+        return ticket.admissions;
+
+    }
+
+
+    return [];
+
+}
+
+
+/* =================================
+   GET TICKET AMOUNT
+================================= */
+
+function getManagedTicketAmount(
+    ticket
+) {
+
+    if (
+        ticket.amount !== undefined &&
+        ticket.amount !== null
+    ) {
+
+        return Number(
+            ticket.amount
+        );
+
+    }
+
+
+    if (
+        ticket.totalAmount !== undefined &&
+        ticket.totalAmount !== null
+    ) {
+
+        return Number(
+            ticket.totalAmount
+        );
+
+    }
+
+
+    if (
+        ticket.payment?.amount !== undefined &&
+        ticket.payment?.amount !== null
+    ) {
+
+        return Number(
+            ticket.payment.amount
+        );
+
+    }
+
+
+    return 0;
+
+}
+
+
+/* =================================
+   IMAGE TO DATA URL
+================================= */
+
+function managedTicketImageToDataURL(
+    url
+) {
+
+    return new Promise(
+        (resolve, reject) => {
+
+            const image =
+                new Image();
+
+
+            image.crossOrigin =
+                "anonymous";
+
+
+            image.onload =
+                () => {
+
+                    const canvas =
+                        document.createElement(
+                            "canvas"
+                        );
+
+
+                    canvas.width =
+                        image.naturalWidth;
+
+
+                    canvas.height =
+                        image.naturalHeight;
+
+
+                    const context =
+                        canvas.getContext(
+                            "2d"
+                        );
+
+
+                    context.drawImage(
+                        image,
+                        0,
+                        0
+                    );
+
+
+                    resolve(
+                        canvas.toDataURL(
+                            "image/jpeg",
+                            0.92
+                        )
+                    );
+
+                };
+
+
+            image.onerror =
+                reject;
+
+
+            image.src =
+                url;
+
+        }
+    );
+
+}
+
+
+/* =================================
+   PDF IMAGE FORMAT
+================================= */
+
+function getManagedTicketImageFormat(
+    dataURL
+) {
+
+    if (
+        String(dataURL)
+            .startsWith(
+                "data:image/png"
+            )
+    ) {
+
+        return "PNG";
+
+    }
+
+
+    return "JPEG";
+
+}
+
+
+/* =================================
+   FORMAT DATE
+================================= */
+
+function formatManagedTicketDate(
+    value
+) {
+
+    if (!value) {
+        return "";
+    }
+
+
+    const date =
+        new Date(
+            `${value}T00:00:00`
+        );
+
+
+    if (
+        Number.isNaN(
+            date.getTime()
+        )
+    ) {
+
+        return value;
+
+    }
+
+
+    return date.toLocaleDateString(
+        "en-IN",
+        {
+            day:
+                "numeric",
+
+            month:
+                "long",
+
+            year:
+                "numeric"
+        }
+    );
+
+}
+
+
+/* =================================
+   FORMAT TIME
+================================= */
+
+function formatManagedTicketTime(
+    startTime,
+    endTime
+) {
+
+    const start =
+        formatManagedSingleTime(
+            startTime
+        );
+
+
+    const end =
+        formatManagedSingleTime(
+            endTime
+        );
+
+
+    if (
+        start &&
+        end
+    ) {
+
+        return `${start} - ${end}`;
+
+    }
+
+
+    return (
+        start ||
+        end ||
+        ""
+    );
+
+}
+
+
+/* =================================
+   FORMAT SINGLE TIME
+================================= */
+
+function formatManagedSingleTime(
+    value
+) {
+
+    if (!value) {
+        return "";
+    }
+
+
+    const parts =
+        value.split(":");
+
+
+    if (parts.length < 2) {
+        return value;
+    }
+
+
+    const date =
+        new Date();
+
+
+    date.setHours(
+        Number(parts[0]),
+        Number(parts[1]),
+        0,
+        0
+    );
+
+
+    return date.toLocaleTimeString(
+        "en-IN",
+        {
+            hour:
+                "numeric",
+
+            minute:
+                "2-digit",
+
+            hour12:
+                true
+        }
+    );
+
+}
+
+
+/* =================================
    MANAGE TICKET
 ================================= */
 
@@ -2161,6 +3400,25 @@ function setupTicketManagement() {
     customersSection.addEventListener(
         "click",
         function(event) {
+
+
+                        const downloadButton =
+                event.target.closest(
+                    "[data-download-ticket]"
+                );
+
+
+            if (downloadButton) {
+
+                downloadManagedTicket(
+                    downloadButton.dataset
+                        .downloadTicket,
+                    downloadButton
+                );
+
+                return;
+
+            }
 
             const manageButton =
                 event.target.closest(

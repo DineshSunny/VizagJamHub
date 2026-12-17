@@ -2655,3 +2655,51 @@ body.ticket-modal-open {
     }
 
 }
+
+/* =================================
+   TICKET DOWNLOAD
+================================= */
+
+.ticket-download-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    min-height: 38px;
+    padding: 9px 14px;
+
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 8px;
+
+    background: rgba(255, 255, 255, 0.08);
+
+    color: rgba(255, 255, 255, 0.9);
+
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+
+.ticket-download-btn:hover {
+    background: rgba(255, 255, 255, 0.14);
+
+    border-color: rgba(255, 255, 255, 0.3);
+
+    transform: translateY(-1px);
+}
+
+
+.ticket-download-btn:disabled {
+    opacity: 0.6;
+    cursor: wait;
+    transform: none;
+}
