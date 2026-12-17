@@ -2838,3 +2838,99 @@ body.ticket-modal-open {
     }
 
 }
+
+
+
+/* =================================
+   TICKET VALIDITY STATUS
+================================= */
+
+
+/* VALID + NOT USED */
+
+.ticket-status-badge.ticket-valid-unused {
+    color: #22c55e;
+
+    border-color:
+        rgba(34, 197, 94, 0.55);
+
+    background:
+        rgba(34, 197, 94, 0.16);
+
+    box-shadow:
+        0 0 12px
+        rgba(34, 197, 94, 0.18);
+}
+
+
+/* VALID + USED */
+
+.ticket-status-badge.ticket-valid-used {
+    color: rgba(34, 197, 94, 0.58);
+
+    border-color:
+        rgba(34, 197, 94, 0.25);
+
+    background:
+        rgba(34, 197, 94, 0.07);
+
+    box-shadow: none;
+}
+
+
+/* EXPIRED + NOT USED */
+
+.ticket-status-badge.ticket-expired-unused {
+    color: rgba(255, 255, 255, 0.5);
+
+    border-color:
+        rgba(255, 255, 255, 0.16);
+
+    background:
+        rgba(255, 255, 255, 0.06);
+
+    box-shadow: none;
+}
+
+
+/* EXPIRED + USED */
+
+.ticket-status-badge.ticket-expired-used {
+    color: rgba(255, 255, 255, 0.32);
+
+    border-color:
+        rgba(255, 255, 255, 0.1);
+
+    background:
+        rgba(255, 255, 255, 0.035);
+
+    box-shadow: none;
+}
+
+
+/* USAGE INFORMATION */
+
+.ticket-usage-status {
+    display: block;
+
+    margin-top: 7px;
+
+    font-size: 11px;
+    font-weight: 600;
+
+    line-height: 1.5;
+
+    white-space: nowrap;
+}
+
+
+.ticket-usage-status.ticket-not-used {
+    color:
+        rgba(255, 255, 255, 0.72);
+}
+
+
+.ticket-usage-status.ticket-used {
+    color:
+        rgba(255, 255, 255, 0.48);
+}

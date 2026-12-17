@@ -1363,35 +1363,23 @@ function renderTicketDatabase(
 
 
                             <label>
+    <span>
+        Usage Status
+    </span>
 
-                                <span>
-                                    Ticket Status
-                                </span>
+    <select
+        id="manage-ticket-status"
+        required
+    >
+        <option value="not-used">
+            Not Used
+        </option>
 
-                                <select
-                                    id="manage-ticket-status"
-                                    required
-                                >
-
-                                    <option value="Valid">
-                                        Valid
-                                    </option>
-
-                                    <option value="Used">
-                                        Used
-                                    </option>
-
-                                    <option value="Cancelled">
-                                        Cancelled
-                                    </option>
-
-                                    <option value="Refunded">
-                                        Refunded
-                                    </option>
-
-                                </select>
-
-                            </label>
+        <option value="used">
+            Used
+        </option>
+    </select>
+</label>
 
                         </div>
 
@@ -1870,9 +1858,82 @@ function renderTicketRows(
                 "Pending";
 
 
+            const showDate =
+                currentManagedShow?.date ||
+                "";
+
+
+            const showHasExpired =
+                hasTicketShowExpired(
+                    showDate
+                );
+
+
             const ticketStatus =
-                ticket.ticketStatus ||
-                "Valid";
+                showHasExpired
+                    ? "EXPIRED"
+                    : "VALID";
+
+
+            const ticketUsed =
+                Boolean(
+                    ticket.usedAt
+                );
+
+
+            let ticketStatusClass =
+                "";
+
+
+            if (showHasExpired) {
+
+                ticketStatusClass =
+                    ticketUsed
+                        ? "ticket-expired-used"
+                        : "ticket-expired-unused";
+
+            } else {
+
+                ticketStatusClass =
+                    ticketUsed
+                        ? "ticket-valid-used"
+                        : "ticket-valid-unused";
+
+            }
+
+
+            let usageText =
+                "";
+
+
+            if (ticketUsed) {
+
+                usageText =
+                    `Used On: ${
+                        formatTicketStatusDate(
+                            ticket.usedAt
+                        )
+                    }`;
+
+            } else if (showHasExpired) {
+
+                usageText =
+                    `Not Used<br>Expired: ${
+                        formatTicketStatusDate(
+                            showDate
+                        )
+                    }`;
+
+            } else {
+
+                usageText =
+                    `Not Used<br>Valid Till: ${
+                        formatTicketStatusDate(
+                            showDate
+                        )
+                    }`;
+
+            }
 
 
             row.innerHTML = `
@@ -1936,43 +1997,23 @@ function renderTicketRows(
                         <span
                             class="
                                 ticket-status-badge
-                                ${getTicketStatusClass(
-                                    ticketStatus
-                                )}
+                                ${ticketStatusClass}
                             "
                         >
-                            ${escapeTicketHTML(
-                                ticketStatus
-                            )}
+                            ${ticketStatus}
                         </span>
 
 
                         <span
                             class="
                                 ticket-usage-status
-                                ${ticket.usedAt
+                                ${ticketUsed
                                     ? "ticket-used"
                                     : "ticket-not-used"}
                             "
                         >
-                            ${ticket.usedAt
-                                ? "USED"
-                                : "NOT USED"}
+                            ${usageText}
                         </span>
-
-
-                        ${ticket.usedAt
-                            ? `
-                                <span class="ticket-used-at">
-                                    ${escapeTicketHTML(
-                                        formatTicketDateTime(
-                                            ticket.usedAt
-                                        )
-                                    )}
-                                </span>
-                            `
-                            : ""
-                        }
 
                     </div>
 
@@ -2013,7 +2054,7 @@ function renderTicketRows(
                 </td>
 
 
-                                <td>
+                <td>
 
                     ${renderPaymentActions(
                         ticket
@@ -2050,6 +2091,78 @@ function renderTicketRows(
 
 }
 
+function hasTicketShowExpired(
+    showDate
+) {
+
+    if (!showDate) {
+        return false;
+    }
+
+
+    const date =
+        new Date(showDate);
+
+
+    if (
+        Number.isNaN(
+            date.getTime()
+        )
+    ) {
+        return false;
+    }
+
+
+    const endOfShowDate =
+        new Date(date);
+
+
+    endOfShowDate.setHours(
+        23,
+        59,
+        59,
+        999
+    );
+
+
+    return new Date() >
+        endOfShowDate;
+
+}
+
+
+function formatTicketStatusDate(
+    value
+) {
+
+    if (!value) {
+        return "—";
+    }
+
+
+    const date =
+        new Date(value);
+
+
+    if (
+        Number.isNaN(
+            date.getTime()
+        )
+    ) {
+        return String(value);
+    }
+
+
+    return date.toLocaleDateString(
+        undefined,
+        {
+            month: "short",
+            day: "numeric",
+            year: "numeric"
+        }
+    );
+
+}
 
 /* =================================
    PAYMENT ACTIONS
