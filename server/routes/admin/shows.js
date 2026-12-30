@@ -3,6 +3,10 @@ const fs = require("fs");
 const path = require("path");
 const multer = require("multer");
 
+const {
+  notifyDatabaseChange
+} = require("../../utils/databasesync");
+
 const router = express.Router();
 
 
@@ -59,6 +63,8 @@ function writeJSON(file, data) {
     file,
     JSON.stringify(data, null, 2)
   );
+
+  notifyDatabaseChange("shows", "updated");
 
 }
 

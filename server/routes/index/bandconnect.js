@@ -2,6 +2,10 @@ const express = require("express");
 const fs = require("fs");
 const path = require("path");
 
+const {
+  notifyDatabaseChange
+} = require("../../utils/databasesync");
+
 const router = express.Router();
 
 
@@ -39,8 +43,9 @@ function writeJSON(file, data) {
     JSON.stringify(data, null, 2)
   );
 
-}
+  notifyDatabaseChange("connections", "updated");
 
+}
 
 /* =================================
    BAND CONNECT

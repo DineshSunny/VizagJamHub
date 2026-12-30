@@ -4,6 +4,10 @@ const path = require("path");
 const crypto = require("crypto");
 const bcrypt = require("bcryptjs");
 
+const {
+  notifyDatabaseChange
+} = require("../../utils/databasesync");
+
 const router = express.Router();
 
 
@@ -42,6 +46,8 @@ function writeJSON(file, data) {
     file,
     JSON.stringify(data, null, 2)
   );
+
+  notifyDatabaseChange("enrollments", "updated");
 
 }
 
