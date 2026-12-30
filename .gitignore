@@ -13,4 +13,4 @@ server/.env
 /database/admin/tickets/tickets.json
 
 
-DATABASE_BACKUP_KEY=70480f0a79fd52233ea22e8fef7f33a7c9e995c3085257225979b945eee9c5d3
+
