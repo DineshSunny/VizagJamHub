@@ -1540,3 +1540,67 @@ if (createShowForm) {
     );
 
 }
+
+
+/* =================================
+   LIVE SHOWS SYNCHRONIZATION
+================================= */
+
+const showsDatabaseConnection =
+    new EventSource("/api/database/events");
+
+let showsRefreshPending = false;
+let showsRefreshing = false;
+
+showsDatabaseConnection.addEventListener(
+    "database-change",
+    event => {
+
+        const update = JSON.parse(event.data);
+
+        if (update.database === "shows") {
+
+            showsRefreshPending = true;
+
+        }
+
+    }
+);
+
+showsDatabaseConnection.onopen = () => {
+
+    showsRefreshPending = true;
+
+};
+
+setInterval(async () => {
+
+    if (
+        !showsRefreshPending ||
+        showsRefreshing ||
+        document.querySelector(".show-edit-panel")
+    ) {
+        return;
+    }
+
+    showsRefreshPending = false;
+    showsRefreshing = true;
+
+    try {
+
+        await loadShows();
+        await loadManageShows();
+
+    } catch (error) {
+
+        showsRefreshPending = true;
+
+        console.error("Shows sync error:", error);
+
+    } finally {
+
+        showsRefreshing = false;
+
+    }
+
+}, 1000);

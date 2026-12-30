@@ -11,6 +11,10 @@ const showId =
 let selectedShow =
     null;
 
+let checkoutInProgress = false;
+let showRefreshPending = false;
+let showRefreshing = false;
+
 
 /* =================================
    LOAD SHOW
@@ -1176,6 +1180,8 @@ function setPurchaseButton(
     processing
 ) {
 
+    checkoutInProgress = processing;
+
     const button =
         document.getElementById(
             "buy-ticket-button"
@@ -1192,7 +1198,6 @@ function setPurchaseButton(
             : "PAY & BUY TICKETS";
 
 }
-
 
 /* =================================
    BUILD CUSTOMER
