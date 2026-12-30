@@ -5167,3 +5167,61 @@ function formatTicketPrice(
 ================================= */
 
 loadTicketShows();
+
+/* =================================
+   LIVE DATABASE SYNCHRONIZATION
+================================= */
+
+const databaseConnection =
+    new EventSource("/api/database/events");
+
+let databaseRefreshPending = false;
+let databaseRefreshing = false;
+
+databaseConnection.addEventListener(
+    "database-change",
+    (event) => {
+
+        const update = JSON.parse(event.data);
+
+        if (update.database === "tickets") {
+            databaseRefreshPending = true;
+        }
+
+    }
+);
+
+databaseConnection.onopen = () => {
+
+    databaseRefreshPending = true;
+
+    console.log("Database synchronization connected.");
+
+};
+
+setInterval(async () => {
+
+    if (
+        !databaseRefreshPending ||
+        databaseRefreshing ||
+        !currentManagedShow ||
+        currentManagedTicket ||
+        currentRefundTicket
+    ) {
+        return;
+    }
+
+    databaseRefreshPending = false;
+    databaseRefreshing = true;
+
+    try {
+
+        await loadShowTickets(currentManagedShow);
+
+    } finally {
+
+        databaseRefreshing = false;
+
+    }
+
+}, 1000);

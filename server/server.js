@@ -4,6 +4,10 @@ const cors = require("cors");
 
 const path = require("path");
 
+const {
+  databaseEvents
+} = require("./utils/databasesync");
+
 
 /* =================================
 
@@ -119,6 +123,54 @@ app.use(chordsRoutes);
 app.use(showsRoutes);
 
 app.use("/api/tickets", ticketRoutes);
+
+/* =================================
+   DATABASE LIVE SYNCHRONIZATION
+================================= */
+
+app.get("/api/database/events", (req, res) => {
+
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+
+  res.flushHeaders();
+
+  res.write(": connected\n\n");
+
+  const sendUpdate = (event) => {
+
+    res.write(
+      `event: database-change\n` +
+      `data: ${JSON.stringify(event)}\n\n`
+    );
+
+  };
+
+  databaseEvents.on(
+    "database-change",
+    sendUpdate
+  );
+
+  const heartbeat = setInterval(() => {
+
+    res.write(": heartbeat\n\n");
+
+  }, 25000);
+
+  res.on("close", () => {
+
+    clearInterval(heartbeat);
+
+    databaseEvents.removeListener(
+      "database-change",
+      sendUpdate
+    );
+
+  });
+
+});
 
 app.use(ticketPaymentRoutes);
 

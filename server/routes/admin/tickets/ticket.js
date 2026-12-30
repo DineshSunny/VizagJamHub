@@ -4,6 +4,10 @@ const path = require("path");
 const crypto = require("crypto");
 const QRCode = require("qrcode");
 
+const {
+  notifyDatabaseChange
+} = require("../../../utils/databasesync");
+
 const router = express.Router();
 
 const ticketsFile = path.join(
@@ -50,20 +54,15 @@ function readJSON(file) {
 }
 
 
-function writeJSON(
-  file,
-  data
-) {
+function writeJSON(file, data) {
 
   fs.writeFileSync(
     file,
-    JSON.stringify(
-      data,
-      null,
-      2
-    ),
+    JSON.stringify(data, null, 2),
     "utf8"
   );
+
+  notifyDatabaseChange("tickets", "updated");
 
 }
 
