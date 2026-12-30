@@ -4470,10 +4470,11 @@ function openTicketManagement(
 
 
     document.getElementById(
-        "manage-ticket-status"
-    ).value =
-        ticket.ticketStatus ||
-        "Valid";
+    "manage-ticket-status"
+).value =
+    ticket.usedAt
+        ? "used"
+        : "not-used";
 
 
     document.getElementById(
@@ -4643,7 +4644,7 @@ async function saveTicketManagement(
                     "manage-ticket-phone"
                 ).value.trim(),
 
-            ticketStatus:
+            usageStatus:
                 document.getElementById(
                     "manage-ticket-status"
                 ).value

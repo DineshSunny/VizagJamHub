@@ -894,20 +894,65 @@ router.put(
 
       }
 
+const ticket = tickets[index];
 
-      tickets[index] = {
+const {
+  name,
+  email,
+  phone,
+  usageStatus
+} = req.body || {};
 
-        ...tickets[index],
+if (
+  usageStatus !== undefined &&
+  !["used", "not-used"].includes(usageStatus)
+) {
+  return res.status(400).json({
+    success: false,
+    message: "Invalid usage status."
+  });
+}
 
-        ...req.body,
+const now = new Date().toISOString();
 
-        id:
-          tickets[index].id,
+if (typeof name === "string") {
+  ticket.name = name.trim();
+}
 
-        updatedAt:
-          new Date().toISOString()
+if (typeof email === "string") {
+  ticket.email = email.trim();
+}
 
-      };
+if (typeof phone === "string") {
+  ticket.phone = phone.trim();
+}
+
+if (usageStatus !== undefined) {
+
+  const markUsed = usageStatus === "used";
+
+  ticket.usedAt = markUsed
+    ? ticket.usedAt || now
+    : null;
+
+  if (Array.isArray(ticket.tickets)) {
+
+    ticket.tickets.forEach(admission => {
+
+      admission.usedAt = markUsed
+        ? admission.usedAt || now
+        : null;
+
+      admission.updatedAt = now;
+
+    });
+
+  }
+
+}
+
+ticket.updatedAt = now;
+
 
 
       writeJSON(
