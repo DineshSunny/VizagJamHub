@@ -109,7 +109,8 @@
     "ticketStatus": "Valid",
     "paymentId": "PAY-TEST-008",
     "createdAt": "2026-12-04T16:20:00.000Z",
-    "updatedAt": "2026-12-06T10:00:00.000Z"
+    "updatedAt": "2026-12-30T07:09:04.119Z",
+    "usageStatus": "used"
   },
   {
     "id": "VJH-TEST-009",
@@ -215,7 +216,8 @@
     "remainingAmount": 499,
     "refunds": [],
     "createdAt": "2026-12-13T01:34:41.448Z",
-    "updatedAt": "2026-12-13T01:34:41.448Z"
+    "updatedAt": "2026-12-30T07:09:26.382Z",
+    "usageStatus": "used"
   },
   {
     "id": "VJH-MXMLV9N0-A90C4C98",
