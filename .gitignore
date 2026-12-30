@@ -1,2 +1,16 @@
+# Environment variables
 .env
 server/.env
+
+# Sensitive Academy databases
+/database/academy/enrollments.json
+/database/academy/guitarstudents.json
+/database/academy/teachers.json
+
+# Sensitive customer databases
+/database/admin/shows/bookings.json
+/database/admin/shows/connections.json
+/database/admin/tickets/tickets.json
+
+
+DATABASE_BACKUP_KEY=70480f0a79fd52233ea22e8fef7f33a7c9e995c3085257225979b945eee9c5d3

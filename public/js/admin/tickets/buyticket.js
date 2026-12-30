@@ -814,11 +814,21 @@ function openRazorpay(
 
         },
 
-
         theme: {
 
             color:
                 "#000000"
+
+        },
+
+
+        modal: {
+
+            ondismiss: function () {
+
+                setPurchaseButton(false);
+
+            }
 
         },
 
@@ -866,11 +876,6 @@ function openRazorpay(
                 response.error
                     ?.description ||
                 "Payment failed. Please try again.";
-
-
-            setPurchaseButton(
-                false
-            );
 
         }
 
@@ -1427,20 +1432,6 @@ document.getElementById(
                 customer
             );
 
-
-            /*
-             * Razorpay Checkout is now
-             * responsible for the payment.
-             *
-             * Restore the button because
-             * the customer may close the
-             * Razorpay window.
-             */
-
-            setPurchaseButton(
-                false
-            );
-
         }
 
         catch (error) {
@@ -1552,3 +1543,60 @@ document
 ================================= */
 
 loadShow();
+
+
+/* =================================
+   LIVE SHOW SYNCHRONIZATION
+================================= */
+
+const buyTicketDatabaseConnection =
+    new EventSource("/api/database/events");
+
+buyTicketDatabaseConnection.addEventListener(
+    "database-change",
+    event => {
+
+        const update = JSON.parse(event.data);
+
+        if (
+            update.database === "shows" ||
+            update.database === "tickets"
+        ) {
+
+            showRefreshPending = true;
+
+        }
+
+    }
+);
+
+buyTicketDatabaseConnection.onopen = () => {
+
+    showRefreshPending = true;
+
+};
+
+setInterval(async () => {
+
+    if (
+        !showRefreshPending ||
+        showRefreshing ||
+        checkoutInProgress
+    ) {
+        return;
+    }
+
+    showRefreshPending = false;
+    showRefreshing = true;
+
+    try {
+
+        await loadShow();
+
+    } finally {
+
+        showRefreshing = false;
+
+    }
+
+}, 1000);

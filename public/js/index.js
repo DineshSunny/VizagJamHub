@@ -672,6 +672,12 @@ function setupIndexShowsControls(
     container
 ) {
 
+    if (container.dataset.controlsInitialized === "true") {
+        return;
+    }
+
+    container.dataset.controlsInitialized = "true";
+
     /* WHEEL */
 
     container.addEventListener(
@@ -851,6 +857,62 @@ function setupIndexShowsControls(
 ========================================================== */
 
 loadIndexShows();
+
+/* ==========================================================
+   LIVE INDEX SHOWS SYNCHRONIZATION
+========================================================== */
+
+const indexDatabaseConnection =
+    new EventSource("/api/database/events");
+
+let indexRefreshPending = false;
+let indexRefreshing = false;
+
+indexDatabaseConnection.addEventListener(
+    "database-change",
+    event => {
+
+        const update = JSON.parse(event.data);
+
+        if (update.database === "shows") {
+
+            indexRefreshPending = true;
+
+        }
+
+    }
+);
+
+indexDatabaseConnection.onopen = () => {
+
+    indexRefreshPending = true;
+
+};
+
+setInterval(async () => {
+
+    if (
+        !indexRefreshPending ||
+        indexRefreshing ||
+        indexWheelLocked
+    ) {
+        return;
+    }
+
+    indexRefreshPending = false;
+    indexRefreshing = true;
+
+    try {
+
+        await loadIndexShows();
+
+    } finally {
+
+        indexRefreshing = false;
+
+    }
+
+}, 1000);
 
 
 

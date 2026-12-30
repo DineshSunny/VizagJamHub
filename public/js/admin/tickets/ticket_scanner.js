@@ -10,6 +10,9 @@ let scannerProcessing = false;
 
 let scannerResultTimer = null;
 
+let scannerRefreshPending = false;
+let scannerRefreshing = false;
+
 
 /* =================================
    LOAD SHOWS
@@ -1153,6 +1156,79 @@ document.addEventListener(
     }
 );
 
+
+
+/* =================================
+   LIVE SCANNER SYNCHRONIZATION
+================================= */
+
+const scannerDatabaseConnection =
+    new EventSource("/api/database/events");
+
+scannerDatabaseConnection.addEventListener(
+    "database-change",
+    event => {
+
+        const update = JSON.parse(event.data);
+
+        if (update.database === "shows") {
+
+            scannerRefreshPending = true;
+
+        }
+
+    }
+);
+
+scannerDatabaseConnection.onopen = () => {
+
+    scannerRefreshPending = true;
+
+};
+
+setInterval(async () => {
+
+    if (
+        !scannerRefreshPending ||
+        scannerRefreshing ||
+        scannerRunning ||
+        scannerProcessing ||
+        ticketQRScanner
+    ) {
+        return;
+    }
+
+    scannerRefreshPending = false;
+    scannerRefreshing = true;
+
+    const previousShowId =
+        selectedScannerShow?.id;
+
+    try {
+
+        await loadScannerShows();
+
+        const showSelect =
+            document.getElementById(
+                "scanner-show-select"
+            );
+
+        if (showSelect) {
+
+            showSelect.value =
+                String(previousShowId || "");
+
+            handleScannerShowSelection();
+
+        }
+
+    } finally {
+
+        scannerRefreshing = false;
+
+    }
+
+}, 1000);
 
 /* =================================
    CLEANUP
