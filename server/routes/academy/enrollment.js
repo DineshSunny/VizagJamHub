@@ -44,14 +44,18 @@ function writeJSON(file, data) {
 
   fs.writeFileSync(
     file,
-    JSON.stringify(data, null, 2)
+    JSON.stringify(data, null, 2),
+    {
+      encoding: "utf8",
+      mode: 0o600
+    }
   );
+
+  fs.chmodSync(file, 0o600);
 
   notifyDatabaseChange("enrollments", "updated");
 
 }
-
-
 /* =================================
    GENERATE STUDENT ID
 ================================= */

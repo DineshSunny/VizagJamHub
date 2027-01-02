@@ -5,9 +5,12 @@ const cors = require("cors");
 const path = require("path");
 
 const {
+  databaseEvents
+} = require("./utils/databasesync");
+
+const {
   startDatabaseBackupService
 } = require("./utils/databasebackupservice");
-
 
 /* =================================
 
@@ -227,14 +230,25 @@ app.get("/", (req, res) => {
 
 ================================= */
 
-app.listen(port, () => {
+const server = app.listen(port);
 
-startDatabaseBackupService();
+server.once("listening", () => {
 
   console.log(
-
     "vizag jamhub server running on port " + port
-
   );
+
+  startDatabaseBackupService();
+
+});
+
+server.on("error", (error) => {
+
+  console.error(
+    "[Server] Startup failed:",
+    error.message
+  );
+
+  process.exitCode = 1;
 
 });

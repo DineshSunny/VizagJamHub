@@ -59,8 +59,13 @@ function writeJSON(file, data) {
   fs.writeFileSync(
     file,
     JSON.stringify(data, null, 2),
-    "utf8"
+    {
+      encoding: "utf8",
+      mode: 0o600
+    }
   );
+
+  fs.chmodSync(file, 0o600);
 
   notifyDatabaseChange("tickets", "updated");
 
