@@ -5,8 +5,8 @@ const cors = require("cors");
 const path = require("path");
 
 const {
-  databaseEvents
-} = require("./utils/databasesync");
+  startDatabaseBackupService
+} = require("./utils/databasebackupservice");
 
 
 /* =================================
@@ -228,6 +228,8 @@ app.get("/", (req, res) => {
 ================================= */
 
 app.listen(port, () => {
+
+startDatabaseBackupService();
 
   console.log(
 
